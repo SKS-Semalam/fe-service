@@ -289,7 +289,7 @@ export function OverviewPage() {
               setSelectedItem(null);
               setDrawerOpen(true);
             }}
-            className="inline-flex h-[40px] items-center gap-2 rounded-[8px] bg-[#0E3E81] px-4 text-[13px] font-medium text-white hover:bg-[#0A2E61]"
+            className="inline-flex h-[40px] w-full sm:w-auto items-center justify-center gap-2 rounded-[8px] bg-[#0E3E81] px-4 text-[13px] font-medium text-white hover:bg-[#0A2E61]"
           >
             <Plus className="h-4 w-4" />
             Tambah barang masuk
@@ -398,10 +398,10 @@ export function OverviewPage() {
             </span>
           </div>
 
-          <div className="mt-4 w-full overflow-x-auto">
+          <div className="mt-4 w-full">
             <svg
               viewBox="0 0 560 175"
-              className="w-full min-w-[440px] h-auto"
+              className="w-full h-auto"
               role="img"
               aria-label="Grafik tren barang masuk"
             >
@@ -617,68 +617,108 @@ export function OverviewPage() {
               Belum ada barang masuk. Klik &ldquo;Tambah barang masuk&rdquo; untuk mulai.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-[#E2E8F0] bg-[#F7F9FC] text-[12px] font-medium text-[#64748B]">
-                    <th className="px-5 py-2.5">ID Barang</th>
-                    <th className="px-4 py-2.5">Barang / pengirim</th>
-                    <th className="px-4 py-2.5">Tujuan</th>
-                    <th className="px-4 py-2.5">Validasi</th>
-                    <th className="px-4 py-2.5">Risiko</th>
-                    <th className="px-4 py-2.5 w-8" />
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E2E8F0] text-[13px]">
-                  {recentItems.map((item) => {
-                    const shortCode = `GS-${item.id.slice(0, 6).toUpperCase()}`;
-                    const destName = item.negara_tujuan
-                      ? COUNTRY_NAMES[item.negara_tujuan] || item.negara_tujuan
-                      : item.source === 'whatsapp'
-                      ? 'WhatsApp'
-                      : 'Input Manual';
+            <>
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-[#E2E8F0] bg-[#F7F9FC] text-[12px] font-medium text-[#64748B]">
+                      <th className="px-5 py-2.5">ID Barang</th>
+                      <th className="px-4 py-2.5">Barang / pengirim</th>
+                      <th className="px-4 py-2.5">Tujuan</th>
+                      <th className="px-4 py-2.5">Validasi</th>
+                      <th className="px-4 py-2.5">Risiko</th>
+                      <th className="px-4 py-2.5 w-8" />
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0] text-[13px]">
+                    {recentItems.map((item) => {
+                      const shortCode = `GS-${item.id.slice(0, 6).toUpperCase()}`;
+                      const destName = item.negara_tujuan
+                        ? COUNTRY_NAMES[item.negara_tujuan] || item.negara_tujuan
+                        : item.source === 'whatsapp'
+                        ? 'WhatsApp'
+                        : 'Input Manual';
 
-                    return (
-                      <tr
-                        key={item.id}
-                        onClick={() => {
-                          setSelectedItem(item);
-                          setDrawerOpen(true);
-                        }}
-                        className="cursor-pointer hover:bg-[#F7F9FC] transition-colors"
-                      >
-                        <td className="px-5 py-3 font-medium text-[#0E3E81] whitespace-nowrap">
-                          {shortCode}
-                        </td>
-                        <td className="px-4 py-3">
-                          <p className="font-medium text-[#0F172A]">{item.nama_barang}</p>
-                          <p className="text-[12px] text-[#64748B]">
-                            {item.customer_phone
-                              ? maskPhoneNumber(item.customer_phone)
-                              : item.kategori}
+                      return (
+                        <tr
+                          key={item.id}
+                          onClick={() => {
+                            setSelectedItem(item);
+                            setDrawerOpen(true);
+                          }}
+                          className="cursor-pointer hover:bg-[#F7F9FC] transition-colors"
+                        >
+                          <td className="px-5 py-3 font-medium text-[#0E3E81] whitespace-nowrap">
+                            {shortCode}
+                          </td>
+                          <td className="px-4 py-3">
+                            <p className="font-medium text-[#0F172A]">{item.nama_barang}</p>
+                            <p className="text-[12px] text-[#64748B]">
+                              {item.customer_phone
+                                ? maskPhoneNumber(item.customer_phone)
+                                : item.kategori}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3">
+                            <p className="font-medium text-[#0F172A]">{destName}</p>
+                            <p className="text-[12px] text-[#64748B]">
+                              {item.negara_tujuan || (item.source === 'whatsapp' ? 'WA Bot' : 'Admin')}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3">
+                            <StatusBadge status={item.status} />
+                          </td>
+                          <td className="px-4 py-3">
+                            <RiskBadge riskLevel={item.risk_level} riskScore={item.risk_score} />
+                          </td>
+                          <td className="px-4 py-3 text-right text-[#64748B]">
+                            <ArrowUpRight className="h-4 w-4 inline-block" />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Cards (< 768px) */}
+              <div className="divide-y divide-[#E2E8F0] md:hidden">
+                {recentItems.map((item) => {
+                  const shortCode = `GS-${item.id.slice(0, 6).toUpperCase()}`;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedItem(item);
+                        setDrawerOpen(true);
+                      }}
+                      className="flex w-full flex-col gap-2 p-4 text-left hover:bg-[#F7F9FC]"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="text-[11px] font-semibold text-[#0E3E81]">
+                            {shortCode}
+                          </span>
+                          <p className="truncate text-[14px] font-semibold text-[#0F172A]">
+                            {item.nama_barang}
                           </p>
-                        </td>
-                        <td className="px-4 py-3">
-                          <p className="font-medium text-[#0F172A]">{destName}</p>
-                          <p className="text-[12px] text-[#64748B]">
-                            {item.negara_tujuan || (item.source === 'whatsapp' ? 'WA Bot' : 'Admin')}
-                          </p>
-                        </td>
-                        <td className="px-4 py-3">
-                          <StatusBadge status={item.status} />
-                        </td>
-                        <td className="px-4 py-3">
-                          <RiskBadge riskLevel={item.risk_level} riskScore={item.risk_score} />
-                        </td>
-                        <td className="px-4 py-3 text-right text-[#64748B]">
-                          <ArrowUpRight className="h-4 w-4 inline-block" />
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        </div>
+                        <RiskBadge riskLevel={item.risk_level} riskScore={item.risk_score} />
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[12px] text-[#64748B]">
+                          {item.customer_phone
+                            ? maskPhoneNumber(item.customer_phone)
+                            : item.kategori}
+                        </span>
+                        <StatusBadge status={item.status} />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
           )}
 
           <div className="flex items-center justify-between border-t border-[#E2E8F0] px-5 py-3 text-[12px] text-[#64748B]">

@@ -127,7 +127,7 @@ export function DataBarangHubPage() {
             setSelectedItem(null);
             setDrawerOpen(true);
           }}
-          className="inline-flex h-[42px] items-center justify-center gap-2 rounded-[8px] bg-[#0E3E81] px-4 text-[13px] font-medium text-white hover:bg-[#0A2E61] self-start sm:self-auto"
+          className="inline-flex h-[42px] w-full sm:w-auto items-center justify-center gap-2 rounded-[8px] bg-[#0E3E81] px-4 text-[13px] font-medium text-white hover:bg-[#0A2E61]"
         >
           <Plus className="h-4 w-4" />
           Tambah Barang
@@ -257,45 +257,77 @@ export function DataBarangHubPage() {
             Belum ada aktivitas barang masuk.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="border-b border-[#E2E8F0] bg-[#F7F9FC] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                  <th className="px-5 py-3">BARANG</th>
-                  <th className="px-4 py-3">PENGIRIM</th>
-                  <th className="px-4 py-3">TIBA</th>
-                  <th className="px-5 py-3">STATUS</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E2E8F0] text-[13px]">
-                {recentItems.map((item) => (
-                  <tr
-                    key={item.id}
-                    onClick={() => {
-                      setSelectedItem(item);
-                      setDrawerOpen(true);
-                    }}
-                    className="cursor-pointer hover:bg-[#F7F9FC] transition-colors"
-                  >
-                    <td className="px-5 py-3.5 font-semibold text-[#0F172A]">
+          <>
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-[#E2E8F0] bg-[#F7F9FC] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                    <th className="px-5 py-3">BARANG</th>
+                    <th className="px-4 py-3">PENGIRIM</th>
+                    <th className="px-4 py-3">TIBA</th>
+                    <th className="px-5 py-3">STATUS</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0] text-[13px]">
+                  {recentItems.map((item) => (
+                    <tr
+                      key={item.id}
+                      onClick={() => {
+                        setSelectedItem(item);
+                        setDrawerOpen(true);
+                      }}
+                      className="cursor-pointer hover:bg-[#F7F9FC] transition-colors"
+                    >
+                      <td className="px-5 py-3.5 font-semibold text-[#0F172A]">
+                        {item.nama_barang}
+                      </td>
+                      <td className="px-4 py-3.5 text-[#64748B]">
+                        {item.customer_phone
+                          ? maskPhoneNumber(item.customer_phone)
+                          : 'Input Manual (Admin)'}
+                      </td>
+                      <td className="px-4 py-3.5 text-[#64748B] whitespace-nowrap">
+                        {formatExactWIB(item.created_at)}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <StatusBadge status={item.status} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Cards (< 768px) */}
+            <div className="divide-y divide-[#E2E8F0] md:hidden">
+              {recentItems.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedItem(item);
+                    setDrawerOpen(true);
+                  }}
+                  className="flex w-full flex-col gap-2 p-4 text-left hover:bg-[#F7F9FC]"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-[14px] font-semibold text-[#0F172A]">
                       {item.nama_barang}
-                    </td>
-                    <td className="px-4 py-3.5 text-[#64748B]">
+                    </span>
+                    <StatusBadge status={item.status} />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-[12px] text-[#64748B]">
+                    <span>
                       {item.customer_phone
                         ? maskPhoneNumber(item.customer_phone)
-                        : 'Input Manual (Admin)'}
-                    </td>
-                    <td className="px-4 py-3.5 text-[#64748B] whitespace-nowrap">
-                      {formatExactWIB(item.created_at)}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <StatusBadge status={item.status} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                        : 'Input Manual'}
+                    </span>
+                    <span>{formatExactWIB(item.created_at)}</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </>
         )}
       </div>
 

@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
   ArrowLeft,
+  ArrowUpDown,
+  Calendar,
   Check,
   ChevronLeft,
   ChevronRight,
+  Clock,
+  Eye,
   FileSpreadsheet,
   PackageOpen,
   PenLine,
@@ -24,7 +28,7 @@ import {
   fetchItems,
   updateItem,
 } from '@/services/api';
-import { formatExactWIB, formatIDR, formatRelativeTime } from '@/utils/format';
+import { formatIDR, maskPhoneNumber } from '@/utils/format';
 import { useToast } from '@/contexts/ToastContext';
 import { RiskBadge, SourceTag, StatusBadge } from '@/components/Badges';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -38,7 +42,7 @@ const MODE_META: Record<
 > = {
   incoming: {
     title: 'Barang Masuk',
-    subtitle: 'Periksa barang yang masuk dari WhatsApp maupun input manual.',
+    subtitle: 'Kelola barang yang masuk melalui WhatsApp dan input manual.',
   },
   validation: {
     title: 'Validasi Barang',
@@ -54,8 +58,30 @@ const MODE_META: Record<
   },
 };
 
+type DateRangeFilter = 'all' | 'today' | '7d' | '30d';
+
+function formatDateAndTimeWIB(isoDate: string): { date: string; time: string } {
+  const d = new Date(isoDate);
+  if (Number.isNaN(d.getTime())) return { date: '-', time: '' };
+  const date = new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Jakarta',
+  }).format(d);
+  const time =
+    new Intl.DateTimeFormat('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZone: 'Asia/Jakarta',
+    }).format(d) + ' WIB';
+  return { date, time };
+}
+
 export function ItemsPage({ mode = 'incoming' }: { mode?: ItemsPageMode }) {
   const modeConfig = MODE_META[mode];
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
@@ -67,10 +93,15 @@ export function ItemsPage({ mode = 'incoming' }: { mode?: ItemsPageMode }) {
   const sortParam =
     (searchParams.get('sort') as SortOption) || modeConfig.defaultSort || 'newest';
   const pageParam = Math.max(1, Number(searchParams.get('page')) || 1);
+  const limitParam = [10, 20, 50].includes(Number(searchParams.get('limit')))
+    ? Number(searchParams.get('limit'))
+    : 10;
   const qParam = searchParams.get('q') || '';
+  const dateRangeParam = (searchParams.get('range') as DateRangeFilter) || 'all';
 
   const [searchInput, setSearchInput] = useState(qParam);
   const [lastUpdatedLabel, setLastUpdatedLabel] = useState('baru saja');
+  const [isSlowLoad, setIsSlowLoad] = useState(false);
 
   // Drawer & Dialog state
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -83,7 +114,6 @@ export function ItemsPage({ mode = 'incoming' }: { mode?: ItemsPageMode }) {
     setSearchInput(qParam);
   }, [qParam]);
 
-  // Debounce search input -> URL
   useEffect(() => {
     const timer = setTimeout(() => {
       if (searchInput.trim() !== qParam) {
@@ -110,9 +140,9 @@ export function ItemsPage({ mode = 'incoming' }: { mode?: ItemsPageMode }) {
       q: qParam || undefined,
       sort: sortParam,
       page: pageParam,
-      limit: 20,
+      limit: limitParam,
     }),
-    [statusFilter, riskFilter, qParam, sortParam, pageParam]
+    [statusFilter, riskFilter, qParam, sortParam, pageParam, limitParam]
   );
 
   const {
@@ -129,6 +159,22 @@ export function ItemsPage({ mode = 'incoming' }: { mode?: ItemsPageMode }) {
     refetchInterval: 15000,
   });
 
+  const { data: deletedMeta } = useQuery({
+    queryKey: ['items', 'deleted-count'],
+    queryFn: () => fetchItems({ status: 'deleted', limit: 1, page: 1 }),
+    refetchInterval: 30000,
+  });
+
+  // Cold-start detection (>3s initial loading)
+  useEffect(() => {
+    if (!isLoading) {
+      setIsSlowLoad(false);
+      return;
+    }
+    const timer = setTimeout(() => setIsSlowLoad(true), 3000);
+    return () => clearTimeout(timer);
+  }, [isLoading]);
+
   useEffect(() => {
     if (!dataUpdatedAt) return;
     const updateTick = () => {
@@ -144,7 +190,6 @@ export function ItemsPage({ mode = 'incoming' }: { mode?: ItemsPageMode }) {
     queryClient.invalidateQueries({ queryKey: ['items'] });
   };
 
-  // Mutations
   const createMutation = useMutation({
     mutationFn: (payload: ItemPayload) => createItem(payload),
     onSuccess: () => {
@@ -263,9 +308,25 @@ export function ItemsPage({ mode = 'incoming' }: { mode?: ItemsPageMode }) {
     }
   };
 
-  const items = data?.data ?? [];
-  const meta = data?.meta ?? { page: 1, limit: 20, total: 0, total_pages: 1 };
+  const rawItems = data?.data ?? [];
+  const items = useMemo(() => {
+    if (dateRangeParam === 'all') return rawItems;
+    const now = Date.now();
+    const cutoff =
+      dateRangeParam === 'today'
+        ? now - 24 * 60 * 60 * 1000
+        : dateRangeParam === '7d'
+        ? now - 7 * 24 * 60 * 60 * 1000
+        : now - 30 * 24 * 60 * 60 * 1000;
+    return rawItems.filter((item) => new Date(item.created_at).getTime() >= cutoff);
+  }, [rawItems, dateRangeParam]);
+
+  const meta = data?.meta ?? { page: 1, limit: limitParam, total: 0, total_pages: 1 };
   const summary = data?.summary ?? { pending: 0, approved: 0, high_risk: 0 };
+  const deletedCount = deletedMeta?.meta?.total ?? 0;
+
+  const startRow = meta.total === 0 ? 0 : (meta.page - 1) * meta.limit + 1;
+  const endRow = Math.min(meta.page * meta.limit, meta.total);
 
   return (
     <div className="space-y-5">
@@ -287,166 +348,132 @@ export function ItemsPage({ mode = 'incoming' }: { mode?: ItemsPageMode }) {
             <p className="mt-1 text-[14px] text-[#64748B]">{modeConfig.subtitle}</p>
           </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Link
-            to="/ekspor"
-            className="inline-flex items-center gap-2 rounded-[8px] border border-[#E2E8F0] bg-white px-4 py-2.5 text-[13px] font-medium text-[#0F172A] hover:bg-[#F5F7FA]"
-          >
-            <FileSpreadsheet className="h-4 w-4 text-[#0E3E81]" />
-            Ekspor
-          </Link>
-          <button
-            type="button"
-            onClick={() => {
-              setEditingItem(null);
-              setDrawerOpen(true);
-            }}
-            className="inline-flex items-center gap-2 rounded-[8px] bg-[#0E3E81] px-4 py-2.5 text-[13px] font-medium text-white hover:bg-[#0A2E61]"
-          >
-            <Plus className="h-4 w-4" />
-            Tambah Barang
-          </button>
-        </div>
-      </div>
-      </div>
-
-      {/* Summary Chips */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <button
-          type="button"
-          onClick={() =>
-            updateParams({
-              status: statusFilter === 'pending' ? undefined : 'pending',
-              page: '1',
-            })
-          }
-          className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
-            statusFilter === 'pending'
-              ? 'border-[#855E00] bg-[#FFF7DC] text-[#855E00]'
-              : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F5F7FA]'
-          }`}
-        >
-          <span>Menunggu Validasi</span>
-          <span className="rounded-full bg-[#FFF7DC] px-2 py-0.5 text-[12px] font-semibold text-[#855E00]">
-            {summary.pending}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() =>
-            updateParams({
-              status: statusFilter === 'approved' ? undefined : 'approved',
-              page: '1',
-            })
-          }
-          className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
-            statusFilter === 'approved'
-              ? 'border-[#0F6B34] bg-[#EAF8EF] text-[#0F6B34]'
-              : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F5F7FA]'
-          }`}
-        >
-          <span>Disetujui</span>
-          <span className="rounded-full bg-[#EAF8EF] px-2 py-0.5 text-[12px] font-semibold text-[#0F6B34]">
-            {summary.approved}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() =>
-            updateParams({
-              risk: riskFilter === 'high' ? undefined : 'high',
-              page: '1',
-            })
-          }
-          className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
-            riskFilter === 'high'
-              ? 'border-[#B91C1C] bg-[#FEF0F0] text-[#B91C1C]'
-              : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F5F7FA]'
-          }`}
-        >
-          <span>Berisiko Tinggi</span>
-          <span className="rounded-full bg-[#FEF0F0] px-2 py-0.5 text-[12px] font-semibold text-[#B91C1C]">
-            {summary.high_risk}
-          </span>
-        </button>
-
-        <div className="ml-auto flex items-center gap-2 text-[12px] text-[#64748B]">
-          <span>Diperbarui {lastUpdatedLabel}</span>
-          <button
-            type="button"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            title="Muat ulang data"
-            aria-label="Muat ulang data"
-            className="rounded-md p-1.5 text-[#64748B] hover:bg-white hover:text-[#0E3E81]"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {mode === 'approved' && (
+              <Link
+                to="/ekspor"
+                className="inline-flex items-center gap-2 rounded-[8px] border border-[#E2E8F0] bg-white px-4 py-2.5 text-[13px] font-medium text-[#0F172A] hover:bg-[#F5F7FA]"
+              >
+                <FileSpreadsheet className="h-4 w-4 text-[#0E3E81]" />
+                Ekspor Manifes
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setEditingItem(null);
+                setDrawerOpen(true);
+              }}
+              className="inline-flex h-[42px] items-center gap-2 rounded-[8px] bg-[#0E3E81] px-4 text-[13px] font-medium text-white hover:bg-[#0A2E61]"
+            >
+              <Plus className="h-4 w-4" />
+              Tambah Barang
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Toolbar */}
-      <div className="grid grid-cols-1 gap-3 rounded-[12px] border border-[#E2E8F0] bg-white p-4 md:grid-cols-12">
-        <div className="relative md:col-span-5">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
-          <input
-            type="search"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Cari nama barang atau kategori..."
-            className="w-full rounded-[8px] border border-[#E2E8F0] bg-white py-2 pl-9 pr-3 text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0E3E81] focus:outline-none"
-          />
+      {/* 4-Column Labeled Filter Toolbar (matching Figma 04) */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label
+            htmlFor="filter-search"
+            className="mb-1.5 block text-[12px] font-medium text-[#64748B]"
+          >
+            Cari barang
+          </label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+            <input
+              id="filter-search"
+              type="search"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Cari nama barang atau kategori..."
+              className="h-[40px] w-full rounded-[8px] border border-[#E2E8F0] bg-white pl-9 pr-3 text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0E3E81] focus:outline-none"
+            />
+          </div>
         </div>
 
-        <div className="md:col-span-2">
+        <div>
+          <label
+            htmlFor="filter-date"
+            className="mb-1.5 block text-[12px] font-medium text-[#64748B]"
+          >
+            Tanggal diterima
+          </label>
+          <div className="relative">
+            <Calendar className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+            <select
+              id="filter-date"
+              value={dateRangeParam}
+              onChange={(e) =>
+                updateParams({ range: e.target.value === 'all' ? undefined : e.target.value })
+              }
+              className="h-[40px] w-full rounded-[8px] border border-[#E2E8F0] bg-white pl-9 pr-3 text-[13px] text-[#0F172A] focus:border-[#0E3E81] focus:outline-none"
+            >
+              <option value="all">Semua tanggal</option>
+              <option value="today">Hari ini (24 jam)</option>
+              <option value="7d">7 hari terakhir</option>
+              <option value="30d">30 hari terakhir</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor="filter-risk"
+            className="mb-1.5 block text-[12px] font-medium text-[#64748B]"
+          >
+            Tingkat risiko AI
+          </label>
           <select
-            aria-label="Filter status"
+            id="filter-risk"
+            value={riskFilter}
+            onChange={(e) =>
+              updateParams({ risk: e.target.value || undefined, page: '1' })
+            }
+            className="h-[40px] w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#0F172A] focus:border-[#0E3E81] focus:outline-none"
+          >
+            <option value="">Semua tingkat risiko</option>
+            <option value="low">Rendah</option>
+            <option value="medium">Sedang</option>
+            <option value="high">Tinggi</option>
+          </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="filter-status"
+            className="mb-1.5 block text-[12px] font-medium text-[#64748B]"
+          >
+            Status validasi
+          </label>
+          <select
+            id="filter-status"
             value={statusFilter}
             onChange={(e) =>
               updateParams({ status: e.target.value || undefined, page: '1' })
             }
-            className="w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3 py-2 text-[13px] text-[#0F172A] focus:border-[#0E3E81] focus:outline-none"
+            className="h-[40px] w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#0F172A] focus:border-[#0E3E81] focus:outline-none"
           >
-            <option value="">Semua Status</option>
+            <option value="">Semua status</option>
             <option value="pending">Menunggu Validasi</option>
             <option value="approved">Disetujui</option>
             <option value="deleted">Dihapus</option>
           </select>
         </div>
-
-        <div className="md:col-span-2">
-          <select
-            aria-label="Filter risiko"
-            value={riskFilter}
-            onChange={(e) =>
-              updateParams({ risk: e.target.value || undefined, page: '1' })
-            }
-            className="w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3 py-2 text-[13px] text-[#0F172A] focus:border-[#0E3E81] focus:outline-none"
-          >
-            <option value="">Semua Risiko</option>
-            <option value="high">Risiko Tinggi</option>
-            <option value="medium">Risiko Sedang</option>
-            <option value="low">Risiko Rendah</option>
-          </select>
-        </div>
-
-        <div className="md:col-span-3">
-          <select
-            aria-label="Urutkan"
-            value={sortParam}
-            onChange={(e) =>
-              updateParams({ sort: e.target.value || 'newest', page: '1' })
-            }
-            className="w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3 py-2 text-[13px] text-[#0F172A] focus:border-[#0E3E81] focus:outline-none"
-          >
-            <option value="newest">Urutkan: Terbaru</option>
-            <option value="attention">Urutkan: Perlu Perhatian</option>
-            <option value="value_desc">Urutkan: Nilai Tertinggi</option>
-          </select>
-        </div>
       </div>
+
+      {/* Cold Start Banner */}
+      {isSlowLoad && (
+        <div className="flex items-center gap-2.5 rounded-[10px] border border-[#0E3E81]/20 bg-[#EEF4FF] px-4 py-3 text-[13px] text-[#0E3E81]">
+          <Clock className="h-4 w-4 shrink-0 animate-pulse" />
+          <span>
+            Menghubungkan ke server… Layanan membutuhkan beberapa detik untuk bangun dari mode tidur.
+          </span>
+        </div>
+      )}
 
       {/* Error Banner */}
       {isError && (
@@ -474,90 +501,165 @@ export function ItemsPage({ mode = 'incoming' }: { mode?: ItemsPageMode }) {
         </div>
       )}
 
-      {/* Loading Skeleton (6 rows) */}
-      {isLoading && (
-        <div className="space-y-3 rounded-[12px] border border-[#E2E8F0] bg-white p-4">
-          {[1, 2, 3, 4, 5, 6].map((idx) => (
-            <div key={idx} className="h-14 animate-pulse rounded-[8px] bg-[#F5F7FA]" />
-          ))}
-        </div>
-      )}
-
-      {/* Empty State */}
-      {!isLoading && !isError && items.length === 0 && (
-        <div className="flex flex-col items-center justify-center rounded-[12px] border border-[#E2E8F0] bg-white px-6 py-14 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF4FF] text-[#0E3E81]">
-            <PackageOpen className="h-6 w-6" />
+      {/* Main Table Card */}
+      <div className="overflow-hidden rounded-[12px] border border-[#E2E8F0] bg-white">
+        {/* Card Header with Status Summary Pills */}
+        <div className="flex flex-col gap-3 border-b border-[#E2E8F0] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-[16px] font-semibold text-[#0F172A]">
+              Semua barang masuk
+            </h2>
+            <p className="text-[12px] text-[#64748B]">
+              {meta.total} data · Masuk melalui WhatsApp &amp; input manual
+            </p>
           </div>
-          <h3 className="mt-4 text-[16px] font-semibold text-[#0F172A]">
-            Belum ada barang ditemukan
-          </h3>
-          <p className="mt-1 max-w-md text-[14px] text-[#64748B]">
-            {qParam || statusFilter || riskFilter
-              ? 'Tidak ada barang yang cocok dengan filter pencarian saat ini.'
-              : 'Belum ada barang masuk. Pesanan dari WhatsApp akan muncul di sini.'}
-          </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
-            {(qParam || statusFilter || riskFilter) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchInput('');
-                  setSearchParams(new URLSearchParams(), { replace: true });
-                }}
-                className="rounded-[8px] border border-[#E2E8F0] bg-white px-4 py-2 text-[13px] font-medium text-[#0F172A] hover:bg-[#F5F7FA]"
-              >
-                Reset Filter
-              </button>
-            )}
+
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => {
-                setEditingItem(null);
-                setDrawerOpen(true);
-              }}
-              className="inline-flex items-center gap-2 rounded-[8px] bg-[#0E3E81] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#0A2E61]"
+              onClick={() =>
+                updateParams({
+                  status: statusFilter === 'pending' ? undefined : 'pending',
+                  page: '1',
+                })
+              }
+              className={`inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-[12px] font-medium transition-opacity ${
+                statusFilter === 'pending' ? 'ring-1 ring-[#855E00]' : 'hover:opacity-85'
+              } bg-[#FFF7DC] text-[#855E00]`}
             >
-              <Plus className="h-4 w-4" />
-              Tambah Barang
+              <span>Menunggu · {summary.pending}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                updateParams({
+                  status: statusFilter === 'approved' ? undefined : 'approved',
+                  page: '1',
+                })
+              }
+              className={`inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-[12px] font-medium transition-opacity ${
+                statusFilter === 'approved' ? 'ring-1 ring-[#0F6B34]' : 'hover:opacity-85'
+              } bg-[#EAF8EF] text-[#0F6B34]`}
+            >
+              <span>Disetujui · {summary.approved}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                updateParams({
+                  status: statusFilter === 'deleted' ? undefined : 'deleted',
+                  page: '1',
+                })
+              }
+              className={`inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1 text-[12px] font-medium transition-opacity ${
+                statusFilter === 'deleted' ? 'ring-1 ring-[#B91C1C]' : 'hover:opacity-85'
+              } bg-[#FEF0F0] text-[#B91C1C]`}
+            >
+              <span>Dihapus · {deletedCount}</span>
             </button>
           </div>
         </div>
-      )}
 
-      {/* Desktop Table (>= 768px) */}
-      {!isLoading && !isError && items.length > 0 && (
-        <>
-          <div className="hidden md:block overflow-hidden rounded-[12px] border border-[#E2E8F0] bg-white">
-            <div className="overflow-x-auto">
+        {/* Loading Skeleton (6 rows) */}
+        {isLoading && (
+          <div className="space-y-3 p-5">
+            {[1, 2, 3, 4, 5, 6].map((idx) => (
+              <div key={idx} className="h-14 animate-pulse rounded-[8px] bg-[#F5F7FA]" />
+            ))}
+          </div>
+        )}
+
+        {/* Empty State */}
+        {!isLoading && !isError && items.length === 0 && (
+          <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF4FF] text-[#0E3E81]">
+              <PackageOpen className="h-6 w-6" />
+            </div>
+            <h3 className="mt-4 text-[16px] font-semibold text-[#0F172A]">
+              Belum ada barang ditemukan
+            </h3>
+            <p className="mt-1 max-w-md text-[14px] text-[#64748B]">
+              {qParam || statusFilter || riskFilter || dateRangeParam !== 'all'
+                ? 'Tidak ada barang yang cocok dengan filter pencarian saat ini.'
+                : 'Belum ada barang masuk. Pesanan dari WhatsApp akan muncul di sini.'}
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+              {(qParam || statusFilter || riskFilter || dateRangeParam !== 'all') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchInput('');
+                    setSearchParams(new URLSearchParams(), { replace: true });
+                  }}
+                  className="rounded-[8px] border border-[#E2E8F0] bg-white px-4 py-2 text-[13px] font-medium text-[#0F172A] hover:bg-[#F5F7FA]"
+                >
+                  Reset Filter
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingItem(null);
+                  setDrawerOpen(true);
+                }}
+                className="inline-flex items-center gap-2 rounded-[8px] bg-[#0E3E81] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#0A2E61]"
+              >
+                <Plus className="h-4 w-4" />
+                Tambah Barang
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Desktop Table (>= 768px) */}
+        {!isLoading && !isError && items.length > 0 && (
+          <>
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-[#E2E8F0] bg-[#F7F9FC] text-[12px] font-semibold uppercase tracking-wide text-[#64748B]">
-                    <th className="px-4 py-3.5">Nama Barang</th>
-                    <th className="px-4 py-3.5">Kategori</th>
-                    <th className="px-4 py-3.5">Jumlah</th>
-                    <th className="px-4 py-3.5 text-right">Estimasi Nilai</th>
-                    <th className="px-4 py-3.5">Risiko</th>
-                    <th className="px-4 py-3.5">Status</th>
-                    <th className="px-4 py-3.5">Diterima</th>
-                    <th className="px-4 py-3.5 text-right">Aksi</th>
+                  <tr className="border-b border-[#E2E8F0] bg-[#F7F9FC] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                    <th className="px-5 py-3">NAMA BARANG</th>
+                    <th className="px-4 py-3">PENGIRIM</th>
+                    <th className="px-4 py-3">JUMLAH</th>
+                    <th className="px-4 py-3">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateParams({
+                            sort: sortParam === 'newest' ? 'attention' : 'newest',
+                            page: '1',
+                          })
+                        }
+                        className="inline-flex items-center gap-1 uppercase hover:text-[#0E3E81]"
+                      >
+                        TANGGAL DITERIMA
+                        <ArrowUpDown className="h-3.5 w-3.5" />
+                      </button>
+                    </th>
+                    <th className="px-4 py-3">TINGKAT RISIKO AI</th>
+                    <th className="px-4 py-3">STATUS VALIDASI</th>
+                    <th className="px-5 py-3 text-right">AKSI</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0] text-[14px]">
+                <tbody className="divide-y divide-[#E2E8F0] text-[13px]">
                   {items.map((item) => {
                     const isHighRisk = item.risk_level === 'high';
                     const isPending = item.status === 'pending';
                     const isRowApproving =
                       approvingId === item.id && approveMutation.isPending;
+                    const { date, time } = formatDateAndTimeWIB(item.created_at);
+                    const shortCode = `GS-${item.id.slice(0, 8).toUpperCase()}`;
 
                     return (
                       <tr
                         key={item.id}
-                        className={`hover:bg-[#F7F9FC]/70 transition-colors ${
+                        className={`hover:bg-[#F7F9FC]/80 transition-colors ${
                           isHighRisk ? 'border-l-4 border-l-[#B91C1C]' : ''
                         }`}
                       >
-                        <td className="px-4 py-3.5">
+                        <td className="px-5 py-3.5">
                           <button
                             type="button"
                             onClick={() => {
@@ -568,69 +670,98 @@ export function ItemsPage({ mode = 'incoming' }: { mode?: ItemsPageMode }) {
                           >
                             {item.nama_barang}
                           </button>
-                          <div className="mt-1 flex items-center gap-2">
-                            <SourceTag source={item.source} />
-                            {item.negara_tujuan && (
-                              <span className="rounded bg-[#EEF4FF] px-1.5 py-0.5 text-[11px] font-medium text-[#0E3E81]">
-                                {item.negara_tujuan}
-                              </span>
-                            )}
+                          <div className="mt-0.5 flex items-center gap-2 text-[12px] text-[#64748B]">
+                            <span>{shortCode}</span>
+                            <span>·</span>
+                            <span>{formatIDR(item.estimasi_nilai)}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3.5 text-[#0F172A]">{item.kategori}</td>
-                        <td className="px-4 py-3.5 whitespace-nowrap text-[#0F172A]">
+
+                        <td className="px-4 py-3.5">
+                          <SourceTag source={item.source} />
+                          <p className="mt-0.5 text-[12px] text-[#64748B]">
+                            {item.customer_phone
+                              ? maskPhoneNumber(item.customer_phone)
+                              : item.kategori}
+                          </p>
+                        </td>
+
+                        <td className="px-4 py-3.5 whitespace-nowrap font-medium text-[#0F172A]">
                           {item.jumlah} {item.satuan}
                         </td>
-                        <td className="px-4 py-3.5 text-right font-medium whitespace-nowrap text-[#0F172A]">
-                          {formatIDR(item.estimasi_nilai)}
+
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <p className="font-medium text-[#0F172A]">{date}</p>
+                          <p className="text-[12px] text-[#64748B]">{time}</p>
                         </td>
+
                         <td className="px-4 py-3.5">
                           <RiskBadge
                             riskLevel={item.risk_level}
                             riskScore={item.risk_score}
                           />
+                          {typeof item.risk_score === 'number' && (
+                            <p className="mt-1 text-[11px] text-[#64748B]">
+                              skor {item.risk_score.toFixed(2)}
+                            </p>
+                          )}
                         </td>
+
                         <td className="px-4 py-3.5">
                           <StatusBadge status={item.status} />
                         </td>
-                        <td
-                          className="px-4 py-3.5 text-[13px] text-[#64748B] whitespace-nowrap"
-                          title={formatExactWIB(item.created_at)}
-                        >
-                          {formatRelativeTime(item.created_at)}
-                        </td>
-                        <td className="px-4 py-3.5">
+
+                        <td className="px-5 py-3.5">
                           <div className="flex items-center justify-end gap-1.5">
                             {isPending && (
                               <button
                                 type="button"
                                 disabled={isRowApproving}
                                 onClick={() => handleApproveClick(item)}
-                                className="inline-flex items-center gap-1 rounded-[6px] bg-[#0E3E81] px-2.5 py-1.5 text-[12px] font-medium text-white hover:bg-[#0A2E61] disabled:opacity-60"
+                                title="Setujui barang"
+                                aria-label="Setujui barang"
+                                className="rounded-[6px] border border-[#12813D]/30 bg-[#EAF8EF] p-1.5 text-[#0F6B34] hover:bg-[#DCF5E4] disabled:opacity-50"
                               >
-                                <Check className="h-3.5 w-3.5" />
-                                {isRowApproving ? 'Proses…' : 'Setujui'}
+                                <Check className="h-4 w-4" />
                               </button>
                             )}
                             <button
                               type="button"
                               onClick={() => {
-                                setEditingItem(item);
-                                setDrawerOpen(true);
+                                if (isPending) {
+                                  navigate(`/barang/validasi/${item.id}`);
+                                } else {
+                                  setEditingItem(item);
+                                  setDrawerOpen(true);
+                                }
                               }}
-                              title={isPending ? 'Edit & Validasi' : 'Lihat Detail'}
-                              aria-label={isPending ? 'Edit & Validasi' : 'Lihat Detail'}
-                              className="rounded-[6px] border border-[#E2E8F0] p-1.5 text-[#64748B] hover:bg-[#F5F7FA] hover:text-[#0E3E81]"
+                              title={isPending ? 'Buka halaman validasi' : 'Lihat detail'}
+                              aria-label={isPending ? 'Buka halaman validasi' : 'Lihat detail'}
+                              className="rounded-[6px] border border-[#E2E8F0] p-1.5 text-[#0E3E81] hover:bg-[#EEF4FF]"
                             >
-                              <PenLine className="h-4 w-4" />
+                              <Eye className="h-4 w-4" />
                             </button>
+                            {isPending && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingItem(item);
+                                  setDrawerOpen(true);
+                                }}
+                                title="Edit barang"
+                                aria-label="Edit barang"
+                                className="rounded-[6px] border border-[#E2E8F0] p-1.5 text-[#64748B] hover:bg-[#F5F7FA] hover:text-[#0E3E81]"
+                              >
+                                <PenLine className="h-4 w-4" />
+                              </button>
+                            )}
                             {item.status !== 'deleted' && (
                               <button
                                 type="button"
                                 onClick={() => setDeleteTarget(item)}
                                 title="Hapus barang"
                                 aria-label="Hapus barang"
-                                className="rounded-[6px] border border-[#E2E8F0] p-1.5 text-[#64748B] hover:border-[#B91C1C]/30 hover:bg-[#FEF0F0] hover:text-[#B91C1C]"
+                                className="rounded-[6px] border border-[#E2E8F0] p-1.5 text-[#B91C1C] hover:border-[#B91C1C]/30 hover:bg-[#FEF0F0]"
                               >
                                 <Trash2 className="h-4 w-4" />
                               </button>
@@ -643,146 +774,180 @@ export function ItemsPage({ mode = 'incoming' }: { mode?: ItemsPageMode }) {
                 </tbody>
               </table>
             </div>
-          </div>
 
-          {/* Mobile Cards (< 768px) */}
-          <div className="space-y-3 md:hidden">
-            {items.map((item) => {
-              const isHighRisk = item.risk_level === 'high';
-              const isPending = item.status === 'pending';
-              const isRowApproving =
-                approvingId === item.id && approveMutation.isPending;
+            {/* Mobile Cards (< 768px) */}
+            <div className="divide-y divide-[#E2E8F0] md:hidden">
+              {items.map((item) => {
+                const isHighRisk = item.risk_level === 'high';
+                const isPending = item.status === 'pending';
+                const isRowApproving =
+                  approvingId === item.id && approveMutation.isPending;
+                const { date, time } = formatDateAndTimeWIB(item.created_at);
 
-              return (
-                <div
-                  key={item.id}
-                  className={`rounded-[12px] border border-[#E2E8F0] bg-white p-4 space-y-3 ${
-                    isHighRisk ? 'border-l-4 border-l-[#B91C1C]' : ''
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
+                return (
+                  <div
+                    key={item.id}
+                    className={`p-4 space-y-3 ${
+                      isHighRisk ? 'border-l-4 border-l-[#B91C1C]' : ''
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingItem(item);
+                            setDrawerOpen(true);
+                          }}
+                          className="text-left text-[15px] font-semibold text-[#0F172A] hover:text-[#0E3E81]"
+                        >
+                          {item.nama_barang}
+                        </button>
+                        <div className="mt-1 flex items-center gap-2">
+                          <SourceTag source={item.source} />
+                          <span className="text-[12px] text-[#64748B]">
+                            {maskPhoneNumber(item.customer_phone)}
+                          </span>
+                        </div>
+                      </div>
+                      <RiskBadge riskLevel={item.risk_level} riskScore={item.risk_score} />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-[13px]">
+                      <div>
+                        <span className="text-[11px] text-[#64748B]">Jumlah</span>
+                        <p className="font-medium text-[#0F172A]">
+                          {item.jumlah} {item.satuan}
+                        </p>
+                      </div>
+                      <div>
+                        <span className="text-[11px] text-[#64748B]">Estimasi Nilai</span>
+                        <p className="font-semibold text-[#0F172A]">
+                          {formatIDR(item.estimasi_nilai)}
+                        </p>
+                      </div>
+                      <div>
+                        <span className="text-[11px] text-[#64748B]">Diterima</span>
+                        <p className="text-[#64748B]">
+                          {date}, {time}
+                        </p>
+                      </div>
+                      <div>
+                        <span className="text-[11px] text-[#64748B]">Status</span>
+                        <div className="mt-0.5">
+                          <StatusBadge status={item.status} />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-1">
+                      {isPending && (
+                        <button
+                          type="button"
+                          disabled={isRowApproving}
+                          onClick={() => handleApproveClick(item)}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-[8px] bg-[#0E3E81] px-3 py-2 text-[13px] font-medium text-white hover:bg-[#0A2E61] disabled:opacity-60"
+                        >
+                          <Check className="h-4 w-4" />
+                          {isRowApproving ? 'Memproses…' : 'Setujui'}
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => {
                           setEditingItem(item);
                           setDrawerOpen(true);
                         }}
-                        className="text-left text-[15px] font-semibold text-[#0F172A] hover:text-[#0E3E81]"
+                        className={`${
+                          isPending ? '' : 'flex-1 '
+                        }inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-[#E2E8F0] px-3 py-2 text-[13px] font-medium text-[#0F172A] hover:bg-[#F5F7FA]`}
                       >
-                        {item.nama_barang}
+                        <Eye className="h-4 w-4" />
+                        Detail
                       </button>
-                      <div className="mt-1 flex items-center gap-2">
-                        <SourceTag source={item.source} />
-                        {item.negara_tujuan && (
-                          <span className="rounded bg-[#EEF4FF] px-1.5 py-0.5 text-[11px] font-medium text-[#0E3E81]">
-                            {item.negara_tujuan}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <RiskBadge riskLevel={item.risk_level} riskScore={item.risk_score} />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 text-[13px]">
-                    <div>
-                      <span className="text-[11px] text-[#64748B]">Kategori</span>
-                      <p className="font-medium text-[#0F172A]">{item.kategori}</p>
-                    </div>
-                    <div>
-                      <span className="text-[11px] text-[#64748B]">Jumlah</span>
-                      <p className="font-medium text-[#0F172A]">
-                        {item.jumlah} {item.satuan}
-                      </p>
-                    </div>
-                    <div>
-                      <span className="text-[11px] text-[#64748B]">Estimasi Nilai</span>
-                      <p className="font-semibold text-[#0F172A]">
-                        {formatIDR(item.estimasi_nilai)}
-                      </p>
-                    </div>
-                    <div>
-                      <span className="text-[11px] text-[#64748B]">Diterima</span>
-                      <p className="text-[#64748B]">{formatRelativeTime(item.created_at)}</p>
+                      {item.status !== 'deleted' && (
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(item)}
+                          aria-label="Hapus barang"
+                          className="inline-flex items-center justify-center rounded-[8px] border border-[#E2E8F0] p-2 text-[#B91C1C] hover:bg-[#FEF0F0]"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
-
-                  <div className="flex items-center justify-between pt-1">
-                    <StatusBadge status={item.status} />
-                  </div>
-
-                  <div className="flex items-center gap-2 border-t border-[#E2E8F0] pt-3">
-                    {isPending && (
-                      <button
-                        type="button"
-                        disabled={isRowApproving}
-                        onClick={() => handleApproveClick(item)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-[8px] bg-[#0E3E81] px-3 py-2 text-[13px] font-medium text-white hover:bg-[#0A2E61] disabled:opacity-60"
-                      >
-                        <Check className="h-4 w-4" />
-                        {isRowApproving ? 'Memproses…' : 'Setujui'}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingItem(item);
-                        setDrawerOpen(true);
-                      }}
-                      className={`${
-                        isPending ? '' : 'flex-1 '
-                      }inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-[#E2E8F0] px-3 py-2 text-[13px] font-medium text-[#0F172A] hover:bg-[#F5F7FA]`}
-                    >
-                      <PenLine className="h-4 w-4" />
-                      {isPending ? 'Edit' : 'Detail'}
-                    </button>
-                    {item.status !== 'deleted' && (
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(item)}
-                        aria-label="Hapus barang"
-                        className="inline-flex items-center justify-center rounded-[8px] border border-[#E2E8F0] p-2 text-[#B91C1C] hover:bg-[#FEF0F0]"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Pagination */}
-          <div className="flex flex-col items-center justify-between gap-3 rounded-[12px] border border-[#E2E8F0] bg-white px-4 py-3 text-[13px] text-[#64748B] sm:flex-row">
-            <span>
-              Halaman <strong className="text-[#0F172A]">{meta.page}</strong> dari{' '}
-              <strong className="text-[#0F172A]">{Math.max(1, meta.total_pages)}</strong> · Total{' '}
-              <strong className="text-[#0F172A]">{meta.total}</strong> barang
-            </span>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={meta.page <= 1}
-                onClick={() => updateParams({ page: String(meta.page - 1) })}
-                className="inline-flex items-center gap-1 rounded-[8px] border border-[#E2E8F0] bg-white px-3 py-1.5 font-medium text-[#0F172A] hover:bg-[#F5F7FA] disabled:opacity-40"
-              >
-                <ChevronLeft className="h-4 w-4" />
-                Sebelumnya
-              </button>
-              <button
-                type="button"
-                disabled={meta.page >= meta.total_pages}
-                onClick={() => updateParams({ page: String(meta.page + 1) })}
-                className="inline-flex items-center gap-1 rounded-[8px] border border-[#E2E8F0] bg-white px-3 py-1.5 font-medium text-[#0F172A] hover:bg-[#F5F7FA] disabled:opacity-40"
-              >
-                Berikutnya
-                <ChevronRight className="h-4 w-4" />
-              </button>
+                );
+              })}
             </div>
-          </div>
-        </>
-      )}
+
+            {/* Table Card Footer (Pagination + Rows per page) */}
+            <div className="flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] px-5 py-3 text-[12px] text-[#64748B] sm:flex-row">
+              <div className="flex flex-wrap items-center gap-3">
+                <span>
+                  Menampilkan <strong className="text-[#0F172A]">{startRow}–{endRow}</strong> dari{' '}
+                  <strong className="text-[#0F172A]">{meta.total}</strong> barang
+                </span>
+                <label className="inline-flex items-center gap-1.5">
+                  <span>Baris per halaman</span>
+                  <select
+                    aria-label="Baris per halaman"
+                    value={limitParam}
+                    onChange={(e) =>
+                      updateParams({ limit: e.target.value, page: '1' })
+                    }
+                    className="rounded-[6px] border border-[#E2E8F0] bg-white px-2 py-1 text-[12px] font-medium text-[#0F172A] focus:border-[#0E3E81] focus:outline-none"
+                  >
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={meta.page <= 1}
+                  onClick={() => updateParams({ page: String(meta.page - 1) })}
+                  className="inline-flex items-center gap-1 rounded-[6px] px-2.5 py-1.5 font-medium text-[#64748B] hover:bg-[#F5F7FA] hover:text-[#0F172A] disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  Sebelumnya
+                </button>
+
+                <span className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-[6px] bg-[#0E3E81] px-2 text-[12px] font-semibold text-white">
+                  {meta.page}
+                </span>
+
+                <button
+                  type="button"
+                  disabled={meta.page >= meta.total_pages}
+                  onClick={() => updateParams({ page: String(meta.page + 1) })}
+                  className="inline-flex items-center gap-1 rounded-[6px] px-2.5 py-1.5 font-medium text-[#64748B] hover:bg-[#F5F7FA] hover:text-[#0F172A] disabled:opacity-40"
+                >
+                  Berikutnya
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Sync Freshness Bar with Perbarui Button */}
+      <div className="flex items-center justify-end gap-3 text-[12px] text-[#64748B]">
+        <span>Terakhir sinkron {lastUpdatedLabel}</span>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          disabled={isFetching}
+          className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E8F0] bg-white px-3 py-1.5 font-medium text-[#0F172A] hover:bg-[#F5F7FA] disabled:opacity-60"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
+          Perbarui
+        </button>
+      </div>
 
       {/* Add / Edit / Detail Drawer */}
       <ItemFormDrawer

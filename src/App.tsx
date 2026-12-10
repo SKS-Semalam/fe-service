@@ -8,6 +8,9 @@ import { LoginPage } from '@/pages/LoginPage';
 import { OverviewPage } from '@/pages/OverviewPage';
 import { DataBarangHubPage } from '@/pages/DataBarangHubPage';
 import { ItemsPage } from '@/pages/ItemsPage';
+import { ItemFormPage } from '@/pages/ItemFormPage';
+import { ValidationPage } from '@/pages/ValidationPage';
+import { ApprovedItemsPage } from '@/pages/ApprovedItemsPage';
 import { ExportPage } from '@/pages/ExportPage';
 
 const queryClient = new QueryClient({
@@ -81,10 +84,34 @@ export function App() {
                 }
               />
               <Route
+                path="/barang/baru"
+                element={
+                  <ProtectedRoute>
+                    <ItemFormPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/barang/:id/edit"
+                element={
+                  <ProtectedRoute>
+                    <ItemFormPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/barang/validasi"
                 element={
                   <ProtectedRoute>
-                    <ItemsPage mode="validation" />
+                    <ValidationPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/barang/validasi/:id"
+                element={
+                  <ProtectedRoute>
+                    <ValidationPage />
                   </ProtectedRoute>
                 }
               />
@@ -92,7 +119,7 @@ export function App() {
                 path="/barang/disetujui"
                 element={
                   <ProtectedRoute>
-                    <ItemsPage mode="approved" />
+                    <ApprovedItemsPage />
                   </ProtectedRoute>
                 }
               />

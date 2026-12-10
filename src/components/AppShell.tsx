@@ -28,6 +28,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -226,12 +227,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Menu className="h-5 w-5" />
             </button>
 
-            <div className="flex items-center gap-2 text-[13px] whitespace-nowrap">
-              <span className="text-[#64748B] hidden sm:inline">
-                GO <span className="font-medium text-[#9A6A00]">SAUDAGAR</span>
+            <div className="flex items-center gap-2 text-[13px] whitespace-nowrap min-w-0">
+              <span className="font-semibold text-[#0E3E81] sm:font-normal sm:text-[#64748B]">
+                GO <span className="text-[#9A6A00]">SAUDAGAR</span>
               </span>
-              <span className="text-[#64748B] hidden sm:inline">/</span>
-              <span className="font-medium text-[#0F172A]">{currentTitle}</span>
+              <span className="text-[#64748B]">/</span>
+              <span className="truncate font-medium text-[#0F172A]">{currentTitle}</span>
             </div>
           </div>
 
@@ -249,7 +250,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             />
           </form>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Mobile Search Toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileSearchOpen((v) => !v)}
+              aria-label="Cari barang"
+              className="rounded-lg p-2 text-[#64748B] hover:bg-[#F5F7FA] hover:text-[#0F172A] md:hidden"
+            >
+              <Search className="h-5 w-5" />
+            </button>
+
             {/* Notification Bell */}
             <div className="relative">
               <button
@@ -330,6 +341,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Page Content */}
+        {mobileSearchOpen && (
+          <div className="border-b border-[#E2E8F0] bg-white px-4 py-3 md:hidden">
+            <form
+              onSubmit={(e) => {
+                handleGlobalSearch(e);
+                setMobileSearchOpen(false);
+              }}
+              className="flex h-[40px] items-center gap-2 rounded-[8px] border border-[#E2E8F0] bg-[#F7F9FC] px-3 focus-within:border-[#0E3E81] focus-within:bg-white"
+            >
+              <Search className="h-4 w-4 shrink-0 text-[#64748B]" />
+              <input
+                type="search"
+                value={globalSearch}
+                onChange={(e) => setGlobalSearch(e.target.value)}
+                placeholder="Cari nama barang atau kategori..."
+                className="w-full bg-transparent text-[14px] text-[#0F172A] placeholder:text-[#64748B] focus:outline-none"
+              />
+            </form>
+          </div>
+        )}
+
         <main className="mx-auto w-full max-w-[1280px] flex-1 p-4 md:p-6">
           {children}
         </main>
