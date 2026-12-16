@@ -10,7 +10,6 @@ import {
   Menu,
   Package,
   Search,
-  Settings,
   ShieldAlert,
   User,
   X,
@@ -33,7 +32,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const { data: health } = useQuery({
     queryKey: ['health'],
@@ -137,18 +135,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Sidebar utilities */}
       <div className="flex flex-col gap-3">
-        <button
-          type="button"
-          onClick={() => {
-            setSettingsOpen(true);
-            setMobileMenuOpen(false);
-          }}
-          className="flex h-9 items-center gap-2.5 rounded-[8px] px-3 text-[13px] font-medium text-[#D7E3F4] transition-colors duration-150 ease-unslop hover:bg-[#28538F]/50 hover:text-white"
-        >
-          <Settings className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-          <span>Pengaturan</span>
-        </button>
-
         <div className="flex items-center gap-2.5 px-3 py-1">
           <span
             className={`h-2 w-2 shrink-0 rounded-full ${
@@ -385,63 +371,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span className="font-mono">Semua waktu dalam WIB (UTC+7)</span>
         </footer>
       </div>
-
-      {/* Settings / System Info Modal */}
-      {settingsOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/45 p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="w-full max-w-md rounded-[14px] border border-[#111827]/[0.08] bg-white p-6 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
-            <div className="flex items-center justify-between border-b border-[#111827]/[0.08] pb-3">
-              <h3 className="text-[16px] font-medium text-[#111827]">
-                Pengaturan &amp; Status Sistem
-              </h3>
-              <button
-                type="button"
-                onClick={() => setSettingsOpen(false)}
-                className="rounded-[6px] p-1 text-[#6B7487] hover:bg-[#ECEFF4]"
-              >
-                <X className="h-4 w-4" strokeWidth={1.5} />
-              </button>
-            </div>
-            <div className="mt-4 space-y-3 text-[13px]">
-              <div className="flex justify-between">
-                <span className="text-[#6B7487]">Mode API</span>
-                <span className="font-medium text-[#111827]">
-                  {import.meta.env.VITE_MOCK_API === 'true'
-                    ? 'Mock API (Development)'
-                    : 'Live Backend (be-service)'}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#6B7487]">Backend URL</span>
-                <span className="font-mono text-[12px] text-[#111827]">
-                  {import.meta.env.VITE_API_URL ||
-                    import.meta.env.VITE_API_BASE_URL ||
-                    'http://localhost:3000'}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#6B7487]">Status Kesehatan</span>
-                <span className="font-mono text-[12px] font-medium text-[#0F6B34]">
-                  {health?.status?.toUpperCase() || 'OK'}
-                </span>
-              </div>
-            </div>
-            <div className="mt-6 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setSettingsOpen(false)}
-                className="h-9 rounded-[8px] bg-[#0E3E81] px-4 text-[13px] font-medium text-white transition-colors duration-150 ease-unslop hover:bg-[#0A2E61] active:scale-[0.98]"
-              >
-                Tutup
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
