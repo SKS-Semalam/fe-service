@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
   ArrowLeft,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Eye,
@@ -165,35 +164,25 @@ export function ApprovedItemsPage() {
 
       {/* Approved Summary Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-[10px] border border-[#E2E8F0] bg-white p-4 flex items-center justify-between">
-          <div>
-            <p className="text-[12px] font-medium text-[#64748B]">Total Barang Disetujui</p>
-            <p className="mt-1 text-[24px] font-semibold text-[#0F172A]">
-              {isLoading ? '—' : summary.approved.toLocaleString('id-ID')}
-            </p>
-          </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#EAF8EF] text-[#0F6B34]">
-            <CheckCircle2 className="h-5 w-5" />
-          </div>
+        <div className="rounded-[12px] border border-[#111827]/[0.08] bg-white p-5">
+          <p className="text-[13px] font-medium text-[#4B5565]">Total barang disetujui</p>
+          <p className="mt-2 text-[24px] font-medium leading-none tabular-nums text-[#111827]">
+            {isLoading ? '—' : summary.approved.toLocaleString('id-ID')}
+          </p>
         </div>
 
-        <div className="rounded-[10px] border border-[#E2E8F0] bg-white p-4 flex items-center justify-between">
-          <div>
-            <p className="text-[12px] font-medium text-[#64748B]">
-              Total Nilai Halaman Ini
-            </p>
-            <p className="mt-1 text-[24px] font-semibold text-[#0F172A]">
-              {isLoading ? '—' : formatIDR(pageTotalValue)}
-            </p>
-          </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#EEF4FF] text-[#0E3E81]">
-            <PackageCheck className="h-5 w-5" />
-          </div>
+        <div className="rounded-[12px] border border-[#111827]/[0.08] bg-white p-5">
+          <p className="text-[13px] font-medium text-[#4B5565]">
+            Total nilai halaman ini
+          </p>
+          <p className="mt-2 text-[24px] font-medium leading-none tabular-nums text-[#111827]">
+            {isLoading ? '—' : formatIDR(pageTotalValue)}
+          </p>
         </div>
 
-        <div className="rounded-[10px] border border-[#E2E8F0] bg-white p-4 flex flex-col justify-center">
-          <p className="text-[12px] font-medium text-[#64748B]">Status Ekspor</p>
-          <p className="mt-1 text-[13px] font-medium text-[#0F6B34]">
+        <div className="rounded-[12px] border border-[#111827]/[0.08] bg-white p-5 flex flex-col justify-center">
+          <p className="text-[13px] font-medium text-[#4B5565]">Status ekspor</p>
+          <p className="mt-2 text-[13px] font-medium text-[#0F6B34]">
             {summary.approved > 0
               ? 'Siap diunduh ke format .xlsx atau .csv'
               : 'Belum ada barang disetujui untuk diekspor'}
@@ -297,7 +286,7 @@ export function ApprovedItemsPage() {
         {isLoading && (
           <div className="space-y-3 p-5">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-14 animate-pulse rounded-[8px] bg-[#F5F7FA]" />
+              <div key={i} className="h-14 rounded-[8px] bg-[#ECEFF4]" />
             ))}
           </div>
         )}
@@ -327,15 +316,15 @@ export function ApprovedItemsPage() {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-[#E2E8F0] bg-[#F7F9FC] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                    <th className="px-5 py-3">NAMA BARANG</th>
-                    <th className="px-4 py-3">SUMBER / PENGIRIM</th>
-                    <th className="px-4 py-3">JUMLAH</th>
-                    <th className="px-4 py-3 text-right">ESTIMASI NILAI</th>
-                    <th className="px-4 py-3">RISIKO</th>
-                    <th className="px-4 py-3">TANGGAL DISETUJUI</th>
-                    <th className="px-4 py-3">STATUS</th>
-                    <th className="px-5 py-3 text-right">AKSI</th>
+                  <tr className="border-b border-[#111827]/[0.08] bg-[#F5F7FA] text-[12px] font-medium text-[#6B7487]">
+                    <th className="px-5 py-3">Nama barang</th>
+                    <th className="px-4 py-3">Sumber / pengirim</th>
+                    <th className="px-4 py-3">Jumlah</th>
+                    <th className="px-4 py-3 text-right">Estimasi nilai</th>
+                    <th className="px-4 py-3">Risiko</th>
+                    <th className="px-4 py-3">Tanggal disetujui</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-5 py-3 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E2E8F0] text-[13px]">

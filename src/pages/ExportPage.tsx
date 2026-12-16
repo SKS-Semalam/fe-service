@@ -11,7 +11,7 @@ import {
   Loader2,
   X,
 } from 'lucide-react';
-import { ApiClientError, exportManifest, fetchItems } from '@/services/api';
+import { ApiClientError, exportManifest, fetchAllItems, fetchItems } from '@/services/api';
 import { COUNTRY_NAME_MAP } from '@/schemas/itemSchema';
 import { formatExactWIB, formatIDR } from '@/utils/format';
 import { useAuth } from '@/contexts/AuthContext';
@@ -42,6 +42,7 @@ export function ExportPage() {
   const { showToast } = useToast();
 
   const [format, setFormat] = useState<'xlsx' | 'csv'>('xlsx');
+  const [template, setTemplate] = useState<'customs' | 'legacy'>('customs');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -52,7 +53,7 @@ export function ExportPage() {
 
   const { data: approvedData, isLoading } = useQuery({
     queryKey: ['items', 'export-summary'],
-    queryFn: () => fetchItems({ status: 'approved', limit: 100, page: 1 }),
+    queryFn: () => fetchAllItems({ status: 'approved' }),
     refetchInterval: 30000,
   });
 
@@ -62,9 +63,11 @@ export function ExportPage() {
     refetchInterval: 30000,
   });
 
-  const approvedItems = useMemo(() => {
+  const isDateRangeInvalid = Boolean(fromDate && toDate && fromDate > toDate);
+
+  const { approvedItems, manualApprovedCount } = useMemo(() => {
     const raw = approvedData?.data ?? [];
-    return raw.filter((item) => {
+    const dateMatched = raw.filter((item) => {
       if (!fromDate && !toDate) return true;
       if (!item.approved_at) return false;
       const d = item.approved_at.slice(0, 10);
@@ -72,12 +75,12 @@ export function ExportPage() {
       if (toDate && d > toDate) return false;
       return true;
     });
+    const withOrder = dateMatched.filter((item) => Boolean(item.order_id));
+    const withoutOrderCount = dateMatched.length - withOrder.length;
+    return { approvedItems: withOrder, manualApprovedCount: withoutOrderCount };
   }, [approvedData?.data, fromDate, toDate]);
 
-  const approvedCount =
-    fromDate || toDate
-      ? approvedItems.length
-      : approvedData?.summary?.approved ?? approvedItems.length;
+  const approvedCount = approvedItems.length;
   const totalApprovedValue = useMemo(
     () => approvedItems.reduce((sum, item) => sum + item.estimasi_nilai, 0),
     [approvedItems]
@@ -103,6 +106,7 @@ export function ExportPage() {
     try {
       const { blob, filename } = await exportManifest({
         format,
+        template,
         from: fromDate || undefined,
         to: toDate || undefined,
       });
@@ -197,12 +201,31 @@ export function ExportPage() {
 
           {/* Navy Approved-only Banner */}
           <div className="rounded-[8px] bg-[#0E3E81] px-4 py-3.5 text-white">
-            <p className="text-[12px] font-semibold uppercase tracking-wide">
-              HANYA DATA DISETUJUI · MANIFES KARGO
+            <p className="text-[12px] font-medium text-[#F4B400]">
+              Hanya data disetujui &amp; terhubung order · Manifes kargo
             </p>
             <p className="mt-0.5 text-[13px] text-white/90">
-              Ekspor hanya menyertakan barang berstatus Disetujui pada rentang tanggal yang dipilih. Data Menunggu Validasi dan Dihapus otomatis dikecualikan.
+              Ekspor hanya menyertakan barang berstatus Disetujui yang memiliki Order (HAWB/Consignee). Barang manual tanpa Order tidak ikut diekspor.
             </p>
+          </div>
+
+          {/* Template Selector */}
+          <div>
+            <label
+              htmlFor="export-template"
+              className="block text-[13px] font-medium text-[#0F172A]"
+            >
+              Template Manifes
+            </label>
+            <select
+              id="export-template"
+              value={template}
+              onChange={(e) => setTemplate(e.target.value as 'customs' | 'legacy')}
+              className="mt-1.5 h-[42px] w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 text-[14px] text-[#0F172A] focus:border-[#0E3E81] focus:outline-none"
+            >
+              <option value="customs">Customs Manifest (Korea Customs · 29+ Kolom)</option>
+              <option value="legacy">Tabel Ringkas (8 Kolom Sederhana)</option>
+            </select>
           </div>
 
           {/* Date Range Inputs */}
@@ -357,9 +380,20 @@ export function ExportPage() {
             </div>
           )}
 
+          {isDateRangeInvalid && (
+            <div className="rounded-[8px] border border-[#B91C1C]/30 bg-[#FEF0F0] px-3.5 py-2.5 text-[12px] text-[#B91C1C]">
+              Tanggal mulai tidak boleh lebih besar dari tanggal selesai.
+            </div>
+          )}
+
           {!isLoading && approvedCount === 0 && (
             <div className="rounded-[8px] border border-[#855E00]/20 bg-[#FFF7DC] px-3.5 py-2.5 text-[12px] text-[#855E00]">
-              Ekspor dinonaktifkan: belum ada barang berstatus Disetujui.
+              Ekspor dinonaktifkan: belum ada barang berstatus Disetujui yang terhubung ke Order.
+              {manualApprovedCount > 0 && (
+                <span>
+                  {' '}({manualApprovedCount} barang Disetujui tanpa Order dikecualikan oleh aturan ekspor backend.)
+                </span>
+              )}
             </div>
           )}
 
@@ -371,7 +405,7 @@ export function ExportPage() {
 
             <button
               type="button"
-              disabled={isLoading || isExporting || approvedCount === 0}
+              disabled={isLoading || isExporting || approvedCount === 0 || isDateRangeInvalid}
               onClick={() => setConfirmOpen(true)}
               className="inline-flex h-[42px] items-center justify-center gap-2 rounded-[8px] bg-[#0E3E81] px-5 text-[13px] font-medium text-white hover:bg-[#0A2E61] disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -412,6 +446,12 @@ export function ExportPage() {
             <div className="flex items-center justify-between">
               <span className="text-[#64748B]">Periode persetujuan</span>
               <span className="font-semibold text-[#0F172A]">{periodLabel}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[#64748B]">Template</span>
+              <span className="font-semibold text-[#0F172A]">
+                {template === 'customs' ? 'Korea Customs' : 'Tabel Ringkas'}
+              </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-[#64748B]">Format berkas</span>
@@ -562,27 +602,27 @@ export function ExportPage() {
 
               {/* 3 Summary Cards */}
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-[10px] border border-[#E2E8F0] bg-[#F7F9FC] px-4 py-3">
-                  <p className="text-[11px] font-medium uppercase tracking-wide text-[#64748B]">
-                    Total Data Disetujui
+                <div className="rounded-[10px] border border-[#111827]/[0.08] bg-[#F5F7FA] px-4 py-3">
+                  <p className="text-[12px] font-medium text-[#6B7487]">
+                    Total data disetujui
                   </p>
-                  <p className="mt-1 text-[18px] font-semibold text-[#0F172A]">
+                  <p className="mt-1 text-[18px] font-medium tabular-nums text-[#111827]">
                     {approvedCount.toLocaleString('id-ID')} item
                   </p>
                 </div>
-                <div className="rounded-[10px] border border-[#E2E8F0] bg-[#F7F9FC] px-4 py-3">
-                  <p className="text-[11px] font-medium uppercase tracking-wide text-[#64748B]">
-                    Periode Persetujuan
+                <div className="rounded-[10px] border border-[#111827]/[0.08] bg-[#F5F7FA] px-4 py-3">
+                  <p className="text-[12px] font-medium text-[#6B7487]">
+                    Periode persetujuan
                   </p>
-                  <p className="mt-1 text-[15px] font-semibold text-[#0F172A]">
+                  <p className="mt-1 text-[15px] font-medium text-[#111827]">
                     {periodLabel}
                   </p>
                 </div>
-                <div className="rounded-[10px] border border-[#E2E8F0] bg-[#F7F9FC] px-4 py-3">
-                  <p className="text-[11px] font-medium uppercase tracking-wide text-[#64748B]">
-                    Total Estimasi Nilai
+                <div className="rounded-[10px] border border-[#111827]/[0.08] bg-[#F5F7FA] px-4 py-3">
+                  <p className="text-[12px] font-medium text-[#6B7487]">
+                    Total estimasi nilai
                   </p>
-                  <p className="mt-1 text-[18px] font-semibold text-[#0E3E81]">
+                  <p className="mt-1 text-[18px] font-medium tabular-nums text-[#0E3E81]">
                     {formatIDR(totalApprovedValue)}
                   </p>
                 </div>
@@ -592,24 +632,24 @@ export function ExportPage() {
             {/* Preview Table */}
             <div className="flex-1 overflow-auto px-6 py-4">
               {approvedItems.length === 0 ? (
-                <div className="py-10 text-center text-[13px] text-[#64748B]">
+                <div className="py-10 text-center text-[13px] text-[#6B7487]">
                   Tidak ada barang berstatus Disetujui pada periode yang dipilih.
                 </div>
               ) : (
                 <>
-                  <div className="hidden md:block overflow-x-auto rounded-[10px] border border-[#E2E8F0]">
+                  <div className="hidden md:block overflow-x-auto rounded-[10px] border border-[#111827]/[0.08]">
                     <table className="w-full border-collapse text-left">
                       <thead>
-                        <tr className="border-b border-[#E2E8F0] bg-[#F7F9FC] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                        <tr className="border-b border-[#111827]/[0.08] bg-[#F5F7FA] text-[12px] font-medium text-[#6B7487]">
                           <th className="px-3.5 py-2.5">No</th>
-                          <th className="px-3.5 py-2.5">Nama Barang</th>
+                          <th className="px-3.5 py-2.5">Nama barang</th>
                           <th className="px-3.5 py-2.5">Kategori</th>
                           <th className="px-3.5 py-2.5">Tujuan</th>
                           <th className="px-3.5 py-2.5">Jumlah</th>
                           <th className="px-3.5 py-2.5">Satuan</th>
-                          <th className="px-3.5 py-2.5 text-right">Estimasi Nilai (Rp)</th>
+                          <th className="px-3.5 py-2.5 text-right">Estimasi nilai (Rp)</th>
                           <th className="px-3.5 py-2.5">Status</th>
-                          <th className="px-3.5 py-2.5">Tanggal Disetujui</th>
+                          <th className="px-3.5 py-2.5">Tanggal disetujui</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#E2E8F0] text-[13px]">

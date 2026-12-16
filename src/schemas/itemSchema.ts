@@ -1,6 +1,15 @@
 import { z } from 'zod';
 
-export const SATUAN_OPTIONS = ['pcs', 'kg', 'box', 'pasang', 'lainnya'] as const;
+export const SATUAN_OPTIONS = [
+  'pcs',
+  'pack',
+  'btl',
+  'kg',
+  'box',
+  'pasang',
+  'set',
+  'lainnya',
+] as const;
 
 export const NEGARA_TUJUAN_OPTIONS = [
   { code: 'KR', label: 'Korea Selatan (KR)' },
@@ -36,6 +45,12 @@ export const KATEGORI_PRESETS = [
 ] as const;
 
 export const itemFormSchema = z.object({
+  order_id: z
+    .string()
+    .trim()
+    .transform((v) => (v === '' ? null : v))
+    .nullable()
+    .optional(),
   nama_barang: z
     .string({ required_error: 'Nama barang wajib diisi.' })
     .trim()
@@ -93,6 +108,30 @@ export const itemFormSchema = z.object({
     .transform((v) => (v === '' ? null : v))
     .nullable()
     .optional(),
+  brand_info: z
+    .string()
+    .trim()
+    .max(120, 'Info merek/kategori maksimal 120 karakter.')
+    .transform((v) => (v === '' ? null : v))
+    .nullable()
+    .optional(),
+  declared_value: z.preprocess(
+    (val) => {
+      if (val === null || val === undefined) return null;
+      if (typeof val === 'string') {
+        const cleaned = val.trim();
+        if (cleaned === '') return null;
+        const num = Number(cleaned.replace(/,/g, ''));
+        return Number.isNaN(num) ? NaN : num;
+      }
+      return val;
+    },
+    z
+      .number({ invalid_type_error: 'Nilai deklarasi harus berupa angka.' })
+      .min(0, 'Nilai deklarasi tidak boleh negatif.')
+      .nullable()
+      .optional()
+  ),
 });
 
 export type ItemFormValues = z.infer<typeof itemFormSchema>;

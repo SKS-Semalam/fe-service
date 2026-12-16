@@ -467,8 +467,8 @@ export function ItemsPage({ mode = 'incoming' }: { mode?: ItemsPageMode }) {
 
       {/* Cold Start Banner */}
       {isSlowLoad && (
-        <div className="flex items-center gap-2.5 rounded-[10px] border border-[#0E3E81]/20 bg-[#EEF4FF] px-4 py-3 text-[13px] text-[#0E3E81]">
-          <Clock className="h-4 w-4 shrink-0 animate-pulse" />
+        <div className="flex items-center gap-2.5 rounded-[10px] border border-[#0E3E81]/15 bg-[#EEF4FF] px-4 py-3 text-[13px] text-[#0E3E81]">
+          <Clock className="h-4 w-4 shrink-0" strokeWidth={1.5} />
           <span>
             Menghubungkan ke server… Layanan membutuhkan beberapa detik untuk bangun dari mode tidur.
           </span>
@@ -566,7 +566,7 @@ export function ItemsPage({ mode = 'incoming' }: { mode?: ItemsPageMode }) {
         {isLoading && (
           <div className="space-y-3 p-5">
             {[1, 2, 3, 4, 5, 6].map((idx) => (
-              <div key={idx} className="h-14 animate-pulse rounded-[8px] bg-[#F5F7FA]" />
+              <div key={idx} className="h-14 rounded-[8px] bg-[#ECEFF4]" />
             ))}
           </div>
         )}
@@ -619,10 +619,10 @@ export function ItemsPage({ mode = 'incoming' }: { mode?: ItemsPageMode }) {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-[#E2E8F0] bg-[#F7F9FC] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                    <th className="px-5 py-3">NAMA BARANG</th>
-                    <th className="px-4 py-3">PENGIRIM</th>
-                    <th className="px-4 py-3">JUMLAH</th>
+                  <tr className="border-b border-[#111827]/[0.08] bg-[#F5F7FA] text-[12px] font-medium text-[#6B7487]">
+                    <th className="px-5 py-3">Nama barang</th>
+                    <th className="px-4 py-3">Pengirim</th>
+                    <th className="px-4 py-3">Jumlah</th>
                     <th className="px-4 py-3">
                       <button
                         type="button"
@@ -632,15 +632,15 @@ export function ItemsPage({ mode = 'incoming' }: { mode?: ItemsPageMode }) {
                             page: '1',
                           })
                         }
-                        className="inline-flex items-center gap-1 uppercase hover:text-[#0E3E81]"
+                        className="inline-flex items-center gap-1 hover:text-[#0E3E81]"
                       >
-                        TANGGAL DITERIMA
-                        <ArrowUpDown className="h-3.5 w-3.5" />
+                        Tanggal diterima
+                        <ArrowUpDown className="h-3.5 w-3.5" strokeWidth={1.5} />
                       </button>
                     </th>
-                    <th className="px-4 py-3">TINGKAT RISIKO AI</th>
-                    <th className="px-4 py-3">STATUS VALIDASI</th>
-                    <th className="px-5 py-3 text-right">AKSI</th>
+                    <th className="px-4 py-3">Tingkat risiko AI</th>
+                    <th className="px-4 py-3">Status validasi</th>
+                    <th className="px-5 py-3 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E2E8F0] text-[13px]">

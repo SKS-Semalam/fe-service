@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQuery } from '@tanstack/react-query';
 import {
+  AlertTriangle,
   Check,
   Eye,
   EyeOff,
@@ -17,7 +20,7 @@ import {
   SATUAN_OPTIONS,
   type ItemFormValues,
 } from '@/schemas/itemSchema';
-import { ApiClientError } from '@/services/api';
+import { ApiClientError, fetchOrders } from '@/services/api';
 import { formatExactWIB, formatIDR, maskPhoneNumber } from '@/utils/format';
 import { RiskBadge, SourceTag, StatusBadge } from './Badges';
 
@@ -43,6 +46,13 @@ export function ItemForm({
   const [showPhone, setShowPhone] = useState(false);
   const [customCategory, setCustomCategory] = useState(false);
 
+  const { data: ordersRes, isLoading: isOrdersLoading } = useQuery({
+    queryKey: ['orders', 'item-form-select', 'open'],
+    queryFn: () => fetchOrders({ status: 'open', limit: 50, page: 1 }),
+  });
+  const availableOrders = (ordersRes?.data ?? []).filter((o) => o.status !== 'closed');
+  const noOrdersAvailable = !isEditMode && !isOrdersLoading && availableOrders.length === 0;
+
   const {
     register,
     handleSubmit,
@@ -54,11 +64,14 @@ export function ItemForm({
     resolver: zodResolver(itemFormSchema),
     mode: 'onBlur',
     defaultValues: {
+      order_id: '',
       nama_barang: '',
       kategori: 'Makanan',
       jumlah: 1,
       satuan: 'pcs',
       estimasi_nilai: 0,
+      declared_value: null,
+      brand_info: '',
       negara_tujuan: '',
       catatan_admin: '',
     },
@@ -76,22 +89,28 @@ export function ItemForm({
       );
       setCustomCategory(!isPreset);
       reset({
+        order_id: item.order_id ?? '',
         nama_barang: item.nama_barang,
         kategori: item.kategori,
         jumlah: item.jumlah,
         satuan: item.satuan,
         estimasi_nilai: item.estimasi_nilai,
+        declared_value: item.declared_value ?? null,
+        brand_info: item.brand_info ?? '',
         negara_tujuan: item.negara_tujuan ?? '',
         catatan_admin: item.catatan_admin ?? '',
       });
     } else {
       setCustomCategory(false);
       reset({
+        order_id: '',
         nama_barang: '',
         kategori: 'Makanan',
         jumlah: 1,
         satuan: 'pcs',
         estimasi_nilai: 0,
+        declared_value: null,
+        brand_info: '',
         negara_tujuan: '',
         catatan_admin: '',
       });
@@ -100,12 +119,26 @@ export function ItemForm({
 
   const submitWith = (approveAfterSave: boolean) =>
     handleSubmit(async (values) => {
+      if (!isEditMode && !values.order_id) {
+        setError('order_id', {
+          type: 'manual',
+          message: 'Order wajib dipilih untuk penambahan barang manual.',
+        });
+        return;
+      }
+
       const payload: ItemPayload = {
+        order_id: values.order_id || null,
         nama_barang: values.nama_barang,
         kategori: values.kategori,
         jumlah: Number(values.jumlah),
         satuan: values.satuan,
         estimasi_nilai: Number(values.estimasi_nilai),
+        declared_value:
+          values.declared_value !== null && values.declared_value !== undefined
+            ? Number(values.declared_value)
+            : null,
+        brand_info: values.brand_info || null,
         negara_tujuan: values.negara_tujuan || null,
         catatan_admin: values.catatan_admin || null,
       };
@@ -191,12 +224,12 @@ export function ItemForm({
           </div>
 
           {item.original_message && (
-            <div className="rounded-[8px] border border-[#E2E8F0] bg-white p-3">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
-                <MessageSquareText className="h-3.5 w-3.5 text-[#0E3E81]" />
-                Pesan Asli WhatsApp
+            <div className="rounded-[8px] border border-[#111827]/[0.08] bg-white p-3">
+              <div className="flex items-center gap-1.5 text-[12px] font-medium text-[#6B7487]">
+                <MessageSquareText className="h-3.5 w-3.5 text-[#0E3E81]" strokeWidth={1.5} />
+                Pesan asli WhatsApp
               </div>
-              <p className="mt-1.5 text-[13px] leading-5 text-[#0F172A] italic">
+              <p className="mt-1.5 text-[13px] leading-5 text-[#111827]">
                 “{item.original_message}”
               </p>
             </div>
@@ -214,6 +247,67 @@ export function ItemForm({
 
       {/* Form Fields */}
       <form id={formId} onSubmit={submitWith(false)} className="space-y-4">
+        {noOrdersAvailable && (
+          <div className="rounded-[8px] border border-[#F4B400]/50 bg-[#FFF7DC] p-3.5 text-[12px] text-[#855E00]">
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <div className="space-y-1.5">
+                <p className="font-semibold">
+                  Belum ada Order yang tersedia
+                </p>
+                <p>
+                  Buat Order terlebih dahulu sebelum menambah barang manual agar barang dapat divalidasi dan diekspor ke manifes.
+                </p>
+                <Link
+                  to="/orders"
+                  className="inline-flex items-center rounded-[6px] bg-[#0E3E81] px-3 py-1.5 text-[11px] font-medium text-white hover:bg-[#0A2E61]"
+                >
+                  Buat Order Sekarang →
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div>
+          <label
+            htmlFor="order_id"
+            className="block text-[13px] font-medium text-[#0F172A]"
+          >
+            Hubungkan ke Order{' '}
+            {!isEditMode ? <span className="text-[#B91C1C]">*</span> : '(Opsional)'}
+          </label>
+          <select
+            id="order_id"
+            disabled={isLocked || isSubmitting || isOrdersLoading || noOrdersAvailable}
+            aria-describedby={errors.order_id ? 'err-order_id' : undefined}
+            {...register('order_id')}
+            className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+          >
+            <option value="">
+              {isOrdersLoading
+                ? 'Memuat daftar order…'
+                : isEditMode
+                ? 'Tanpa Order (tidak ikut ekspor manifes)'
+                : 'Pilih Order…'}
+            </option>
+            {availableOrders.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.hawb || o.package_ref || `ORD-${o.id.slice(0, 8).toUpperCase()}`}
+                {o.consignee_name ? ` — ${o.consignee_name}` : ''}
+              </option>
+            ))}
+          </select>
+          {errors.order_id && (
+            <p id="err-order_id" className="mt-1 text-[12px] text-[#B91C1C]">
+              {errors.order_id.message}
+            </p>
+          )}
+          <p className="mt-1 text-[11px] text-[#64748B]">
+            Pilih Order agar barang ini bisa diekspor ke manifes setelah disetujui.
+          </p>
+        </div>
+
         <div>
           <label
             htmlFor="nama_barang"
@@ -263,7 +357,7 @@ export function ItemForm({
               aria-describedby={errors.kategori ? 'err-kategori' : undefined}
               placeholder="Masukkan kategori barang"
               {...register('kategori')}
-              className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+              className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
             />
           ) : (
             <select
@@ -272,7 +366,7 @@ export function ItemForm({
               aria-describedby={errors.kategori ? 'err-kategori' : undefined}
               value={currentCategory}
               {...register('kategori')}
-              className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+              className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
             >
               {KATEGORI_PRESETS.map((kat) => (
                 <option key={kat} value={kat}>
@@ -299,12 +393,21 @@ export function ItemForm({
             <input
               id="jumlah"
               type="number"
+              inputMode="numeric"
               min={1}
               step={1}
               disabled={isLocked || isSubmitting}
               aria-describedby={errors.jumlah ? 'err-jumlah' : undefined}
+              onKeyDown={(e) => {
+                if (['e', 'E', '+', '-', '.', ','].includes(e.key)) {
+                  e.preventDefault();
+                }
+              }}
+              onInput={(e) => {
+                e.currentTarget.value = e.currentTarget.value.replace(/\D/g, '');
+              }}
               {...register('jumlah')}
-              className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+              className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
             />
             {errors.jumlah && (
               <p id="err-jumlah" className="mt-1 text-[12px] text-[#B91C1C]">
@@ -325,7 +428,7 @@ export function ItemForm({
               disabled={isLocked || isSubmitting}
               aria-describedby={errors.satuan ? 'err-satuan' : undefined}
               {...register('satuan')}
-              className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+              className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
             >
               {SATUAN_OPTIONS.map((s) => (
                 <option key={s} value={s}>
@@ -366,6 +469,9 @@ export function ItemForm({
               disabled={isLocked || isSubmitting}
               aria-describedby={errors.estimasi_nilai ? 'err-estimasi_nilai' : undefined}
               placeholder="450000"
+              onInput={(e) => {
+                e.currentTarget.value = e.currentTarget.value.replace(/\D/g, '');
+              }}
               {...register('estimasi_nilai')}
               className="w-full rounded-[8px] border border-[#E2E8F0] bg-white py-2.5 pl-10 pr-3.5 text-[14px] text-[#0F172A] focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
             />
@@ -375,6 +481,58 @@ export function ItemForm({
               {errors.estimasi_nilai.message}
             </p>
           )}
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="brand_info"
+              className="block text-[13px] font-medium text-[#0F172A]"
+            >
+              Merek / Info Tambahan (Opsional)
+            </label>
+            <input
+              id="brand_info"
+              type="text"
+              disabled={isLocked || isSubmitting}
+              aria-describedby={errors.brand_info ? 'err-brand_info' : undefined}
+              placeholder="Contoh: Samsung, Bibigo"
+              {...register('brand_info')}
+              className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+            />
+            {errors.brand_info && (
+              <p id="err-brand_info" className="mt-1 text-[12px] text-[#B91C1C]">
+                {errors.brand_info.message}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="declared_value"
+              className="block text-[13px] font-medium text-[#0F172A]"
+            >
+              Nilai Deklarasi Customs (Opsional)
+            </label>
+            <input
+              id="declared_value"
+              type="text"
+              inputMode="numeric"
+              disabled={isLocked || isSubmitting}
+              aria-describedby={errors.declared_value ? 'err-declared_value' : undefined}
+              placeholder="Contoh: 450000"
+              onInput={(e) => {
+                e.currentTarget.value = e.currentTarget.value.replace(/\D/g, '');
+              }}
+              {...register('declared_value')}
+              className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+            />
+            {errors.declared_value && (
+              <p id="err-declared_value" className="mt-1 text-[12px] text-[#B91C1C]">
+                {errors.declared_value.message}
+              </p>
+            )}
+          </div>
         </div>
 
         <div>
@@ -389,7 +547,7 @@ export function ItemForm({
             disabled={isLocked || isSubmitting}
             aria-describedby={errors.negara_tujuan ? 'err-negara_tujuan' : undefined}
             {...register('negara_tujuan')}
-            className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+            className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
           >
             <option value="">Belum ditentukan</option>
             {DESTINATION_COUNTRIES.map((country) => (
@@ -448,8 +606,8 @@ export function ItemForm({
             <>
               <button
                 type="submit"
-                disabled={isSubmitting}
-                className="inline-flex items-center gap-2 rounded-[8px] border border-[#0E3E81] bg-white px-4 py-2 text-[13px] font-medium text-[#0E3E81] hover:bg-[#EEF4FF] disabled:opacity-60"
+                disabled={isSubmitting || noOrdersAvailable}
+                className="inline-flex items-center gap-2 rounded-[8px] border border-[#0E3E81] bg-white px-4 py-2 text-[13px] font-medium text-[#0E3E81] hover:bg-[#EEF4FF] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 {isSubmitting ? 'Menyimpan…' : 'Simpan'}

@@ -148,7 +148,7 @@ export function ItemFormPage() {
         {isEditMode && isLoading ? (
           <div className="space-y-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-12 animate-pulse rounded-[8px] bg-[#F5F7FA]" />
+              <div key={i} className="h-12 rounded-[8px] bg-[#ECEFF4]" />
             ))}
           </div>
         ) : isEditMode && isError ? (

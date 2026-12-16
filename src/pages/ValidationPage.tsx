@@ -173,11 +173,11 @@ export function ValidationPage() {
   if (isLoading) {
     return (
       <div className="space-y-5">
-        <div className="h-5 w-44 animate-pulse rounded bg-[#E2E8F0]" />
-        <div className="h-16 animate-pulse rounded-[12px] bg-white border border-[#E2E8F0]" />
+        <div className="h-5 w-44 rounded bg-[#ECEFF4]" />
+        <div className="h-16 rounded-[12px] bg-white border border-[#111827]/[0.08]" />
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          <div className="h-80 animate-pulse rounded-[12px] bg-white border border-[#E2E8F0] lg:col-span-2" />
-          <div className="h-80 animate-pulse rounded-[12px] bg-white border border-[#E2E8F0]" />
+          <div className="h-80 rounded-[12px] bg-white border border-[#111827]/[0.08] lg:col-span-2" />
+          <div className="h-80 rounded-[12px] bg-white border border-[#111827]/[0.08]" />
         </div>
       </div>
     );
@@ -573,7 +573,13 @@ export function ValidationPage() {
             </div>
 
             <p className="border-t border-[#E2E8F0] pt-3 text-[12px] text-[#64748B]">
-              Administrator tetap bertanggung jawab atas keputusan akhir.
+              {isPending && !allChecked ? (
+                <span className="font-medium text-[#9A6A00]">
+                  Centang seluruh checklist di atas untuk mengaktifkan tombol Setujui Barang.
+                </span>
+              ) : (
+                'Administrator tetap bertanggung jawab atas keputusan akhir.'
+              )}
             </p>
           </div>
         </div>
@@ -586,7 +592,9 @@ export function ValidationPage() {
             Validasi manual administrator diperlukan
           </p>
           <p className="text-[12px] text-[#64748B]">
-            Saran AI tidak pernah mengubah status validasi barang.
+            {isPending && !allChecked
+              ? 'Selesaikan seluruh checklist validasi sebelum menyetujui barang.'
+              : 'Saran AI tidak pernah mengubah status validasi barang.'}
           </p>
         </div>
 
@@ -608,8 +616,10 @@ export function ValidationPage() {
             </button>
             <button
               type="button"
+              disabled={!allChecked}
               onClick={() => setApproveDialogOpen(true)}
-              className="inline-flex h-[42px] w-full sm:w-auto items-center justify-center gap-2 rounded-[8px] bg-[#0E3E81] px-6 text-[13px] font-medium text-white hover:bg-[#0A2E61]"
+              title={!allChecked ? 'Centang semua checklist validasi terlebih dahulu' : undefined}
+              className="inline-flex h-[42px] w-full sm:w-auto items-center justify-center gap-2 rounded-[8px] bg-[#0E3E81] px-6 text-[13px] font-medium text-white hover:bg-[#0A2E61] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Check className="h-4 w-4" />
               Setujui Barang
