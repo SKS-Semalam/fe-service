@@ -168,7 +168,7 @@ export function ItemForm({
     <div className="space-y-5">
       {/* Verification Block (Edit/Detail Mode Only) */}
       {item && (
-        <div className="rounded-[12px] border border-[#E2E8F0] bg-[#F7F9FC] p-4 space-y-3">
+        <div className="rounded-[12px] border border-[#111827]/[0.08] bg-[#F7F9FC] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <StatusBadge status={item.status} />
@@ -192,15 +192,15 @@ export function ItemForm({
 
           <div className="grid grid-cols-2 gap-3 text-[12px]">
             <div>
-              <span className="text-[#64748B]">Diterima</span>
-              <p className="font-medium text-[#0F172A] mt-0.5">
+              <span className="text-[#6B7487]">Diterima</span>
+              <p className="font-medium text-[#111827] mt-0.5">
                 {formatExactWIB(item.created_at)}
               </p>
             </div>
             <div>
-              <span className="text-[#64748B]">No. WhatsApp Pelanggan</span>
+              <span className="text-[#6B7487]">No. WhatsApp Pelanggan</span>
               <div className="mt-0.5 flex items-center gap-1.5">
-                <span className="font-medium text-[#0F172A]">
+                <span className="font-medium text-[#111827]">
                   {showPhone
                     ? item.customer_phone || '-'
                     : maskPhoneNumber(item.customer_phone)}
@@ -238,7 +238,7 @@ export function ItemForm({
       )}
 
       {isLocked && (
-        <div className="rounded-[8px] border border-[#E2E8F0] bg-[#FFF7DC] px-3.5 py-2.5 text-[12px] text-[#855E00]">
+        <div className="rounded-[8px] border border-[#111827]/[0.08] bg-[#FFF7DC] px-3.5 py-2.5 text-[12px] text-[#855E00]">
           Item berstatus{' '}
           <strong>{item?.status === 'approved' ? 'Disetujui' : 'Dihapus'}</strong> tidak dapat
           diedit. Jika perlu koreksi, hapus item dan buat ulang.
@@ -272,7 +272,7 @@ export function ItemForm({
         <div>
           <label
             htmlFor="order_id"
-            className="block text-[13px] font-medium text-[#0F172A]"
+            className="block text-[13px] font-medium text-[#111827]"
           >
             Hubungkan ke Order{' '}
             {!isEditMode ? <span className="text-[#B91C1C]">*</span> : '(Opsional)'}
@@ -282,7 +282,7 @@ export function ItemForm({
             disabled={isLocked || isSubmitting || isOrdersLoading || noOrdersAvailable}
             aria-describedby={errors.order_id ? 'err-order_id' : undefined}
             {...register('order_id')}
-            className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+            className="mt-1.5 w-full rounded-[8px] border border-[#111827]/[0.08] bg-white px-3.5 py-2.5 text-[14px] text-[#111827] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
           >
             <option value="">
               {isOrdersLoading
@@ -303,7 +303,7 @@ export function ItemForm({
               {errors.order_id.message}
             </p>
           )}
-          <p className="mt-1 text-[11px] text-[#64748B]">
+          <p className="mt-1 text-[11px] text-[#6B7487]">
             Pilih Order agar barang ini bisa diekspor ke manifes setelah disetujui.
           </p>
         </div>
@@ -311,7 +311,7 @@ export function ItemForm({
         <div>
           <label
             htmlFor="nama_barang"
-            className="block text-[13px] font-medium text-[#0F172A]"
+            className="block text-[13px] font-medium text-[#111827]"
           >
             Nama Barang <span className="text-[#B91C1C]">*</span>
           </label>
@@ -322,7 +322,7 @@ export function ItemForm({
             aria-describedby={errors.nama_barang ? 'err-nama_barang' : undefined}
             placeholder="Contoh: Kimchi 1kg"
             {...register('nama_barang')}
-            className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA] disabled:text-[#64748B]"
+            className="mt-1.5 w-full rounded-[8px] border border-[#111827]/[0.08] bg-white px-3.5 py-2.5 text-[14px] text-[#111827] placeholder:text-[#6B7487] focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA] disabled:text-[#6B7487]"
           />
           {errors.nama_barang && (
             <p id="err-nama_barang" className="mt-1 text-[12px] text-[#B91C1C]">
@@ -335,7 +335,7 @@ export function ItemForm({
           <div className="flex items-center justify-between">
             <label
               htmlFor="kategori"
-              className="block text-[13px] font-medium text-[#0F172A]"
+              className="block text-[13px] font-medium text-[#111827]"
             >
               Kategori <span className="text-[#B91C1C]">*</span>
             </label>
@@ -357,7 +357,7 @@ export function ItemForm({
               aria-describedby={errors.kategori ? 'err-kategori' : undefined}
               placeholder="Masukkan kategori barang"
               {...register('kategori')}
-              className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+              className="mt-1.5 w-full rounded-[8px] border border-[#111827]/[0.08] bg-white px-3.5 py-2.5 text-[14px] text-[#111827] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
             />
           ) : (
             <select
@@ -366,7 +366,7 @@ export function ItemForm({
               aria-describedby={errors.kategori ? 'err-kategori' : undefined}
               value={currentCategory}
               {...register('kategori')}
-              className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+              className="mt-1.5 w-full rounded-[8px] border border-[#111827]/[0.08] bg-white px-3.5 py-2.5 text-[14px] text-[#111827] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
             >
               {KATEGORI_PRESETS.map((kat) => (
                 <option key={kat} value={kat}>
@@ -386,7 +386,7 @@ export function ItemForm({
           <div>
             <label
               htmlFor="jumlah"
-              className="block text-[13px] font-medium text-[#0F172A]"
+              className="block text-[13px] font-medium text-[#111827]"
             >
               Jumlah <span className="text-[#B91C1C]">*</span>
             </label>
@@ -407,7 +407,7 @@ export function ItemForm({
                 e.currentTarget.value = e.currentTarget.value.replace(/\D/g, '');
               }}
               {...register('jumlah')}
-              className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+              className="mt-1.5 w-full rounded-[8px] border border-[#111827]/[0.08] bg-white px-3.5 py-2.5 text-[14px] text-[#111827] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
             />
             {errors.jumlah && (
               <p id="err-jumlah" className="mt-1 text-[12px] text-[#B91C1C]">
@@ -419,7 +419,7 @@ export function ItemForm({
           <div>
             <label
               htmlFor="satuan"
-              className="block text-[13px] font-medium text-[#0F172A]"
+              className="block text-[13px] font-medium text-[#111827]"
             >
               Satuan <span className="text-[#B91C1C]">*</span>
             </label>
@@ -428,7 +428,7 @@ export function ItemForm({
               disabled={isLocked || isSubmitting}
               aria-describedby={errors.satuan ? 'err-satuan' : undefined}
               {...register('satuan')}
-              className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+              className="mt-1.5 w-full rounded-[8px] border border-[#111827]/[0.08] bg-white px-3.5 py-2.5 text-[14px] text-[#111827] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
             >
               {SATUAN_OPTIONS.map((s) => (
                 <option key={s} value={s}>
@@ -448,7 +448,7 @@ export function ItemForm({
           <div className="flex items-center justify-between">
             <label
               htmlFor="estimasi_nilai"
-              className="block text-[13px] font-medium text-[#0F172A]"
+              className="block text-[13px] font-medium text-[#111827]"
             >
               Estimasi Nilai (Rp) <span className="text-[#B91C1C]">*</span>
             </label>
@@ -459,7 +459,7 @@ export function ItemForm({
             )}
           </div>
           <div className="relative mt-1.5">
-            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[13px] font-medium text-[#64748B]">
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[13px] font-medium text-[#6B7487]">
               Rp
             </span>
             <input
@@ -473,7 +473,7 @@ export function ItemForm({
                 e.currentTarget.value = e.currentTarget.value.replace(/\D/g, '');
               }}
               {...register('estimasi_nilai')}
-              className="w-full rounded-[8px] border border-[#E2E8F0] bg-white py-2.5 pl-10 pr-3.5 text-[14px] text-[#0F172A] focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+              className="w-full rounded-[8px] border border-[#111827]/[0.08] bg-white py-2.5 pl-10 pr-3.5 text-[14px] text-[#111827] focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
             />
           </div>
           {errors.estimasi_nilai && (
@@ -487,7 +487,7 @@ export function ItemForm({
           <div>
             <label
               htmlFor="brand_info"
-              className="block text-[13px] font-medium text-[#0F172A]"
+              className="block text-[13px] font-medium text-[#111827]"
             >
               Merek / Info Tambahan (Opsional)
             </label>
@@ -498,7 +498,7 @@ export function ItemForm({
               aria-describedby={errors.brand_info ? 'err-brand_info' : undefined}
               placeholder="Contoh: Samsung, Bibigo"
               {...register('brand_info')}
-              className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+              className="mt-1.5 w-full rounded-[8px] border border-[#111827]/[0.08] bg-white px-3.5 py-2.5 text-[14px] text-[#111827] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
             />
             {errors.brand_info && (
               <p id="err-brand_info" className="mt-1 text-[12px] text-[#B91C1C]">
@@ -510,7 +510,7 @@ export function ItemForm({
           <div>
             <label
               htmlFor="declared_value"
-              className="block text-[13px] font-medium text-[#0F172A]"
+              className="block text-[13px] font-medium text-[#111827]"
             >
               Nilai Deklarasi Customs (Opsional)
             </label>
@@ -525,7 +525,7 @@ export function ItemForm({
                 e.currentTarget.value = e.currentTarget.value.replace(/\D/g, '');
               }}
               {...register('declared_value')}
-              className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+              className="mt-1.5 w-full rounded-[8px] border border-[#111827]/[0.08] bg-white px-3.5 py-2.5 text-[14px] text-[#111827] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
             />
             {errors.declared_value && (
               <p id="err-declared_value" className="mt-1 text-[12px] text-[#B91C1C]">
@@ -538,7 +538,7 @@ export function ItemForm({
         <div>
           <label
             htmlFor="negara_tujuan"
-            className="block text-[13px] font-medium text-[#0F172A]"
+            className="block text-[13px] font-medium text-[#111827]"
           >
             Negara Tujuan (Opsional)
           </label>
@@ -547,7 +547,7 @@ export function ItemForm({
             disabled={isLocked || isSubmitting}
             aria-describedby={errors.negara_tujuan ? 'err-negara_tujuan' : undefined}
             {...register('negara_tujuan')}
-            className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+            className="mt-1.5 w-full rounded-[8px] border border-[#111827]/[0.08] bg-white px-3.5 py-2.5 text-[14px] text-[#111827] transition-none focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
           >
             <option value="">Belum ditentukan</option>
             {DESTINATION_COUNTRIES.map((country) => (
@@ -567,11 +567,11 @@ export function ItemForm({
           <div className="flex items-center justify-between">
             <label
               htmlFor="catatan_admin"
-              className="block text-[13px] font-medium text-[#0F172A]"
+              className="block text-[13px] font-medium text-[#111827]"
             >
               Catatan Admin (Opsional)
             </label>
-            <span className="text-[11px] text-[#64748B]">
+            <span className="text-[11px] text-[#6B7487]">
               {catatanValue.length} / 500
             </span>
           </div>
@@ -582,7 +582,7 @@ export function ItemForm({
             aria-describedby={errors.catatan_admin ? 'err-catatan_admin' : undefined}
             placeholder="Catatan internal untuk proses validasi atau manifes..."
             {...register('catatan_admin')}
-            className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+            className="mt-1.5 w-full rounded-[8px] border border-[#111827]/[0.08] bg-white px-3.5 py-2.5 text-[14px] text-[#111827] placeholder:text-[#6B7487] focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
           />
           {errors.catatan_admin && (
             <p id="err-catatan_admin" className="mt-1 text-[12px] text-[#B91C1C]">
@@ -592,12 +592,12 @@ export function ItemForm({
         </div>
 
         {/* Inline Actions (used when rendered as full page or inside drawer) */}
-        <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#E2E8F0] pt-4">
+        <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#111827]/[0.08] pt-4">
           <button
             type="button"
             onClick={onCancel}
             disabled={isSubmitting}
-            className="rounded-[8px] border border-[#E2E8F0] bg-white px-4 py-2 text-[13px] font-medium text-[#0F172A] hover:bg-[#F5F7FA] disabled:opacity-50"
+            className="rounded-[8px] border border-[#111827]/[0.08] bg-white px-4 py-2 text-[13px] font-medium text-[#111827] hover:bg-[#F5F7FA] disabled:opacity-50"
           >
             {isLocked ? 'Tutup' : 'Batal'}
           </button>

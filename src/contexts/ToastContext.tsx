@@ -47,7 +47,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               ? 'bg-[#EAF8EF] border-[#12813D]/30 text-[#0F6B34]'
               : toast.type === 'error'
               ? 'bg-[#FEF0F0] border-[#B91C1C]/30 text-[#B91C1C]'
-              : 'bg-white border-[#E2E8F0] text-[#0F172A]';
+              : 'bg-white border-[#111827]/[0.08] text-[#111827]';
 
           const Icon =
             toast.type === 'success'

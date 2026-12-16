@@ -25,7 +25,7 @@ export function LoginPage() {
     setServerError(null);
     try {
       await login(values.username, values.password);
-      navigate('/barang', { replace: true });
+      navigate('/', { replace: true });
     } catch (err) {
       if (err instanceof ApiClientError) {
         setServerError(err.message);
@@ -52,10 +52,10 @@ export function LoginPage() {
               GO <span className="text-[#F4B400]">SAUDAGAR</span>
             </span>
           </div>
-          <h1 className="mt-5 text-[24px] font-medium leading-8 text-[#111827]">
+          <h1 className="mt-5 text-[24px] font-bold leading-8 tracking-[-0.02em] text-[#111827]">
             Masuk Dasbor Admin
           </h1>
-          <p className="mt-1 text-[14px] text-[#4B5565]">
+          <p className="mt-1 text-[13.5px] text-[#6B7487]">
             Validasi barang kiriman & ekspor manifes kargo
           </p>
         </div>

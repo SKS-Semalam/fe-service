@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -32,6 +32,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const notifContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      } else if (e.key === 'Escape') {
+        setNotifOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        notifOpen &&
+        notifContainerRef.current &&
+        !notifContainerRef.current.contains(e.target as Node)
+      ) {
+        setNotifOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [notifOpen]);
 
   const { data: health } = useQuery({
     queryKey: ['health'],
@@ -96,7 +125,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Main navigation */}
         <nav aria-label="Menu Utama" className="mt-8 flex flex-col gap-1">
-          <p className="mb-2 px-3 text-[12px] font-normal leading-4 text-white/60">
+          <p className="mb-1.5 px-3 text-[11px] font-medium uppercase tracking-[0.06em] leading-4 text-white/55">
             Menu utama
           </p>
           {NAV_ITEMS.map((item) => {
@@ -108,7 +137,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 end={item.exact}
                 onClick={() => setMobileMenuOpen(false)}
                 className={({ isActive }) =>
-                  `relative flex h-9 items-center gap-2.5 rounded-[8px] px-3 text-[14px] font-medium leading-5 transition-colors duration-150 ease-unslop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
+                  `relative flex h-9 items-center gap-2.5 rounded-[8px] px-3 text-[13.5px] font-medium leading-5 transition-colors duration-150 ease-unslop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
                     isActive
                       ? 'bg-[#28538F] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
                       : 'bg-transparent text-[#CAD6E8] hover:bg-[#28538F]/50 hover:text-white'
@@ -215,7 +244,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Workspace */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Global Topbar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#111827]/[0.08] bg-white px-4 md:px-8">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-[#111827]/[0.08] bg-white px-4 md:px-8">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -227,26 +256,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
 
             <div className="flex items-center gap-2 text-[13px] whitespace-nowrap min-w-0">
-              <span className="font-semibold text-[#0E3E81] sm:font-normal sm:text-[#6B7487]">
+              <span className="font-semibold text-[#0E3E81] sm:font-medium sm:text-[#6B7487]">
                 GO <span className="text-[#9A6A00]">SAUDAGAR</span>
               </span>
-              <span className="text-[#6B7487]">/</span>
-              <span className="truncate font-medium text-[#111827]">{currentTitle}</span>
+              <span className="text-[#6B7487]/60">/</span>
+              <span className="truncate font-semibold tracking-[-0.01em] text-[#111827]">{currentTitle}</span>
             </div>
           </div>
 
           <form
             onSubmit={handleGlobalSearch}
-            className="hidden md:flex h-9 w-[320px] items-center gap-2 rounded-[8px] border border-[#111827]/[0.10] bg-[#F5F7FA] px-3 transition-colors duration-150 ease-unslop focus-within:border-[#0E3E81] focus-within:bg-white"
+            className="hidden md:flex h-9 w-[300px] lg:w-[340px] items-center gap-2 rounded-[8px] border border-[#111827]/[0.10] bg-[#F5F7FA] px-3 transition-colors duration-150 ease-unslop focus-within:border-[#0E3E81] focus-within:bg-white"
           >
-            <Search className="h-4 w-4 shrink-0 text-[#6B7487]" strokeWidth={1.5} />
+            <Search className="h-3.5 w-3.5 shrink-0 text-[#6B7487]" strokeWidth={1.75} />
             <input
+              ref={searchInputRef}
               type="search"
               value={globalSearch}
               onChange={(e) => setGlobalSearch(e.target.value)}
-              placeholder="Cari barang atau kategori"
+              placeholder="Cari barang atau kategori..."
               className="w-full bg-transparent text-[13px] text-[#111827] placeholder:text-[#6B7487] focus:outline-none"
             />
+            <kbd className="hidden lg:inline-flex shrink-0 items-center rounded border border-[#111827]/[0.10] bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#6B7487]">
+              ⌘K
+            </kbd>
           </form>
 
           <div className="flex items-center gap-2 sm:gap-3">
@@ -261,7 +294,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
 
             {/* Notification Bell */}
-            <div className="relative">
+            <div className="relative" ref={notifContainerRef}>
               <button
                 type="button"
                 onClick={() => setNotifOpen((v) => !v)}
@@ -270,7 +303,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               >
                 <Bell className="h-4 w-4" strokeWidth={1.5} />
                 {highRiskAlerts.length > 0 && (
-                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#DC2626]" />
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-semibold leading-none tabular-nums text-white ring-2 ring-white">
+                    {highRiskAlerts.length}
+                  </span>
                 )}
               </button>
 
@@ -280,7 +315,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <span className="text-[13px] font-medium text-[#111827]">
                       Notifikasi Risiko Tinggi
                     </span>
-                    <span className="rounded-[6px] bg-[#FEF0F0] px-2 py-0.5 font-mono text-[12px] font-medium tabular-nums text-[#DC2626]">
+                    <span className="rounded-[6px] bg-[#FEF0F0] px-2 py-0.5 text-[12px] font-semibold tabular-nums text-[#DC2626]">
                       {highRiskAlerts.length}
                     </span>
                   </div>
@@ -305,7 +340,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             <p className="truncate text-[13px] font-medium text-[#111827]">
                               {item.nama_barang}
                             </p>
-                            <p className="font-mono text-[12px] tabular-nums text-[#6B7487]">
+                            <p className="text-[12px] tabular-nums text-[#6B7487]">
                               Skor {item.risk_score?.toFixed(2) ?? '-'} · Menunggu validasi
                             </p>
                           </div>
@@ -368,7 +403,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Workspace Footer */}
         <footer className="mx-auto flex w-full max-w-[1440px] flex-col gap-1 border-t border-[#111827]/[0.08] px-4 py-4 text-[12px] text-[#6B7487] sm:flex-row sm:items-center sm:justify-between md:px-8">
           <span>GO SAUDAGAR · Manajemen sistem</span>
-          <span className="font-mono">Semua waktu dalam WIB (UTC+7)</span>
+          <span className="tabular-nums">Semua waktu dalam WIB (UTC+7)</span>
         </footer>
       </div>
     </div>

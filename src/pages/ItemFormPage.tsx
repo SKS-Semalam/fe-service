@@ -134,17 +134,17 @@ export function ItemFormPage() {
       </Link>
 
       <div>
-        <h1 className="text-[24px] sm:text-[28px] font-semibold text-[#0F172A]">
+        <h1 className="text-[24px] sm:text-[26px] font-bold leading-8 tracking-[-0.02em] text-[#111827]">
           {isEditMode ? 'Edit & Validasi Barang' : 'Tambah Barang Baru'}
         </h1>
-        <p className="mt-1 text-[14px] text-[#64748B]">
+        <p className="mt-1 text-[13.5px] text-[#6B7487]">
           {isEditMode
             ? 'Perbarui rincian barang sebelum disetujui masuk ke manifes.'
             : 'Tambahkan barang secara manual dengan validasi otomatis.'}
         </p>
       </div>
 
-      <div className="rounded-[12px] border border-[#E2E8F0] bg-white p-6">
+      <div className="rounded-[12px] border border-[#111827]/[0.08] bg-white p-6">
         {isEditMode && isLoading ? (
           <div className="space-y-4">
             {[1, 2, 3, 4].map((i) => (
