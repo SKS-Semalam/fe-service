@@ -428,7 +428,8 @@ export function ValidationPage() {
                     AI menilai potensi risiko ({item.risk_level ?? 'belum dinilai'}) — belum ada keputusan
                   </p>
                   <p className="text-[12px] text-[#64748B]">
-                    Skor risiko ML: {typeof item.risk_score === 'number' ? item.risk_score.toFixed(2) : '-'} · Analisis pendukung
+                    Skor risiko ML: {typeof item.risk_score === 'number' ? item.risk_score.toFixed(2) : '-'}
+                    {item.risk_model_version ? ` · Model ${item.risk_model_version}` : ' · Analisis pendukung'}
                   </p>
                 </div>
               </div>
@@ -494,11 +495,16 @@ export function ValidationPage() {
             <div className="space-y-2 text-[13px]">
               <p className="font-semibold text-[#0F172A]">Alasan barang ditandai</p>
               <ul className="list-disc space-y-1.5 pl-4 text-[#64748B]">
+                {item.risk_reason && (
+                  <li className="text-[#0F172A]">{item.risk_reason}</li>
+                )}
                 {isHighRisk ? (
                   <>
-                    <li>
-                      Potensi kargo berbahaya: kategori <strong>{item.kategori}</strong> atau kata kunci terlarang terdeteksi model ML.
-                    </li>
+                    {!item.risk_reason && (
+                      <li>
+                        Potensi kargo berbahaya: kategori <strong>{item.kategori}</strong> atau kata kunci terlarang terdeteksi model ML.
+                      </li>
+                    )}
                     <li>
                       Dokumen pendukung atau izin angkut khusus perlu diverifikasi sebelum pengiriman.
                     </li>

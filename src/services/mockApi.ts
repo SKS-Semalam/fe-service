@@ -24,6 +24,8 @@ let mockItems: Item[] = [
     negara_tujuan: 'KR',
     risk_level: 'high',
     risk_score: 0.94,
+    risk_reason: 'Baterai lithium berkapasitas tinggi terdeteksi sebagai barang berbahaya (dangerous goods).',
+    risk_model_version: 'mock-v1',
     is_dangerous: true,
     status: 'pending',
     source: 'whatsapp',
@@ -45,6 +47,8 @@ let mockItems: Item[] = [
     negara_tujuan: 'KR',
     risk_level: 'low',
     risk_score: 0.08,
+    risk_reason: 'Produk makanan kemasan tanpa bahan terlarang.',
+    risk_model_version: 'mock-v1',
     is_dangerous: false,
     status: 'pending',
     source: 'whatsapp',
@@ -66,6 +70,8 @@ let mockItems: Item[] = [
     negara_tujuan: 'MY',
     risk_level: 'medium',
     risk_score: 0.56,
+    risk_reason: 'Mengandung cairan/aerosol yang perlu pemeriksaan kemasan dan volume.',
+    risk_model_version: 'mock-v1',
     is_dangerous: false,
     status: 'pending',
     source: 'whatsapp',
@@ -87,6 +93,8 @@ let mockItems: Item[] = [
     negara_tujuan: 'MY',
     risk_level: 'low',
     risk_score: 0.05,
+    risk_reason: 'Produk makanan ringan standar.',
+    risk_model_version: 'mock-v1',
     is_dangerous: false,
     status: 'approved',
     source: 'manual',
@@ -108,6 +116,8 @@ let mockItems: Item[] = [
     negara_tujuan: 'KR',
     risk_level: 'low',
     risk_score: 0.03,
+    risk_reason: 'Produk tekstil non-berbahaya.',
+    risk_model_version: 'mock-v1',
     is_dangerous: false,
     status: 'approved',
     source: 'whatsapp',
@@ -123,16 +133,36 @@ let mockItems: Item[] = [
 function scoreMockRisk(nama: string, kategori: string): {
   risk_level: RiskLevel;
   risk_score: number;
+  risk_reason: string;
+  risk_model_version: string;
   is_dangerous: boolean;
 } {
   const text = `${nama} ${kategori}`.toLowerCase();
   if (/(lithium|baterai|powerbank|senjata|pisau|obat terlarang|narkoba|aerosol|gas)/.test(text)) {
-    return { risk_level: 'high', risk_score: 0.91, is_dangerous: true };
+    return {
+      risk_level: 'high',
+      risk_score: 0.91,
+      risk_reason: 'Terdeteksi kata kunci kargo berisiko tinggi / barang berbahaya.',
+      risk_model_version: 'mock-v1',
+      is_dangerous: true,
+    };
   }
   if (/(parfum|spray|cairan|suplemen|elektronik|kosmetik)/.test(text)) {
-    return { risk_level: 'medium', risk_score: 0.52, is_dangerous: false };
+    return {
+      risk_level: 'medium',
+      risk_score: 0.52,
+      risk_reason: 'Kategori memerlukan verifikasi kemasan atau izin tambahan.',
+      risk_model_version: 'mock-v1',
+      is_dangerous: false,
+    };
   }
-  return { risk_level: 'low', risk_score: 0.09, is_dangerous: false };
+  return {
+    risk_level: 'low',
+    risk_score: 0.09,
+    risk_reason: 'Komoditas standar dengan risiko rendah.',
+    risk_model_version: 'mock-v1',
+    is_dangerous: false,
+  };
 }
 
 export async function mockLogin(username: string): Promise<LoginResponse> {
@@ -337,9 +367,18 @@ export async function mockExportManifest(params: {
   to?: string;
 }): Promise<{ blob: Blob; filename: string }> {
   await delay(400);
-  const approved = mockItems.filter((i) => i.status === 'approved');
+  const approved = mockItems.filter((i) => {
+    if (i.status !== 'approved') return false;
+    if (params.from || params.to) {
+      if (!i.approved_at) return false;
+      const d = i.approved_at.slice(0, 10);
+      if (params.from && d < params.from) return false;
+      if (params.to && d > params.to) return false;
+    }
+    return true;
+  });
   if (approved.length === 0) {
-    throw new ApiClientError('Belum ada barang berstatus Disetujui.', 404, 'NO_APPROVED_ITEMS');
+    throw new ApiClientError('Tidak ada barang berstatus approved untuk diekspor.', 404, 'NO_APPROVED_ITEMS');
   }
 
   const header = ['No', 'Nama Barang', 'Kategori', 'Jumlah', 'Satuan', 'Estimasi Nilai (Rp)', 'Status', 'Tanggal Disetujui'];

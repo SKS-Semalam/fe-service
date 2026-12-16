@@ -21,7 +21,11 @@ import {
   mockUpdateItem,
 } from './mockApi';
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  'http://localhost:3000'
+).replace(/\/+$/, '');
 const USE_MOCK_API = import.meta.env.VITE_MOCK_API === 'true';
 const TOKEN_STORAGE_KEY = 'go_saudagar_token';
 const USER_STORAGE_KEY = 'go_saudagar_user';
@@ -73,7 +77,7 @@ export class ApiClientError extends Error {
 }
 
 export const apiClient = axios.create({
-  baseURL: `${API_BASE_URL}/api`,
+  baseURL: `${API_BASE_URL}/api/v1`,
   timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
@@ -95,9 +99,22 @@ export function registerUnauthorizedHandler(cb: () => void): void {
 
 apiClient.interceptors.response.use(
   (response) => response,
-  (error: AxiosError<ApiErrorPayload>) => {
+  async (error: AxiosError<ApiErrorPayload | Blob>) => {
     const status = error.response?.status ?? 0;
-    const payload = error.response?.data?.error;
+    let payload: ApiErrorPayload['error'] | undefined;
+
+    const rawData = error.response?.data;
+    if (rawData instanceof Blob) {
+      try {
+        const text = await rawData.text();
+        const parsed = JSON.parse(text) as Partial<ApiErrorPayload>;
+        payload = parsed.error;
+      } catch {
+        payload = undefined;
+      }
+    } else if (rawData && typeof rawData === 'object' && 'error' in rawData) {
+      payload = rawData.error;
+    }
 
     if (status === 401 && !error.config?.url?.includes('/auth/login')) {
       clearStoredAuth();
@@ -182,8 +199,9 @@ export async function exportManifest(params: {
   to?: string;
 }): Promise<{ blob: Blob; filename: string }> {
   if (USE_MOCK_API) return mockExportManifest(params);
+  const { format, from, to } = params;
   const cleanParams = Object.fromEntries(
-    Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
+    Object.entries({ format, from, to }).filter(([, v]) => v !== undefined && v !== '')
   );
   const res = await apiClient.get<Blob>('/export', {
     params: cleanParams,

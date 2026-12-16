@@ -40,7 +40,14 @@ export function LoginPage() {
       <div className="mx-auto w-full max-w-md">
         {/* Brand Header */}
         <div className="mb-8 text-center">
-          <div className="inline-flex items-center justify-center rounded-[12px] bg-[#0E3E81] px-5 py-2.5 shadow-sm">
+          <div className="inline-flex items-center justify-center gap-3 rounded-[12px] bg-[#0E3E81] px-4 py-2.5 shadow-sm">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-white p-1">
+              <img
+                src="/logo.webp"
+                alt="Logo GO Saudagar"
+                className="h-full w-full object-contain"
+              />
+            </div>
             <span className="text-[22px] font-semibold tracking-tight text-white">
               GO <span className="text-[#F4B400]">SAUDAGAR</span>
             </span>

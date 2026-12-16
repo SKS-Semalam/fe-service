@@ -73,14 +73,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex h-full flex-col justify-between bg-[#0E3E81] px-4 pb-6 pt-8 text-white">
       <div className="flex flex-col gap-9">
         {/* Brand lockup */}
-        <div className="px-3">
-          <div className="text-[22px] font-semibold leading-[30px] tracking-tight">
-            <span>GO </span>
-            <span className="text-[#F4B400]">SAUDAGAR</span>
+        <div className="flex items-center gap-3 px-2">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-white p-1 shadow-sm">
+            <img
+              src="/logo.webp"
+              alt="Logo GO Saudagar"
+              className="h-full w-full object-contain"
+            />
           </div>
-          <p className="mt-1 text-[12px] font-medium leading-4 text-white/80">
-            Manajemen Sistem
-          </p>
+          <div>
+            <div className="text-[20px] font-semibold leading-6 tracking-tight">
+              <span>GO </span>
+              <span className="text-[#F4B400]">SAUDAGAR</span>
+            </div>
+            <p className="mt-0.5 text-[11px] font-medium leading-4 text-white/80">
+              Manajemen Sistem
+            </p>
+          </div>
         </div>
 
         {/* Main navigation */}
@@ -405,7 +414,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div className="flex justify-between">
                 <span className="text-[#64748B]">Backend URL</span>
                 <span className="font-mono text-[12px] text-[#0F172A]">
-                  {import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'}
+                  {import.meta.env.VITE_API_URL ||
+                    import.meta.env.VITE_API_BASE_URL ||
+                    'http://localhost:3000'}
                 </span>
               </div>
               <div className="flex justify-between">

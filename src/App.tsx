@@ -21,7 +21,7 @@ const queryClient = new QueryClient({
           const status = (error as { status: number }).status;
           if (status >= 400 && status < 500) return false;
         }
-        return failureCount < 2;
+        return failureCount < 3;
       },
       refetchOnWindowFocus: true,
     },

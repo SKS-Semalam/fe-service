@@ -15,6 +15,8 @@ export interface Item {
   negara_tujuan: string | null;
   risk_level: RiskLevel | null;
   risk_score: number | null;
+  risk_reason: string | null;
+  risk_model_version: string | null;
   is_dangerous: boolean;
   status: ItemStatus;
   source: ItemSource;

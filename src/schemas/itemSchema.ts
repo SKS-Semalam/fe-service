@@ -2,6 +2,28 @@ import { z } from 'zod';
 
 export const SATUAN_OPTIONS = ['pcs', 'kg', 'box', 'pasang', 'lainnya'] as const;
 
+export const NEGARA_TUJUAN_OPTIONS = [
+  { code: 'KR', label: 'Korea Selatan (KR)' },
+  { code: 'JP', label: 'Jepang (JP)' },
+  { code: 'SG', label: 'Singapura (SG)' },
+  { code: 'MY', label: 'Malaysia (MY)' },
+  { code: 'AE', label: 'Uni Emirat Arab / UEA (AE)' },
+  { code: 'SA', label: 'Saudi Arabia (SA)' },
+] as const;
+
+export const DESTINATION_COUNTRIES = [
+  { code: 'KR', label: 'Korea Selatan' },
+  { code: 'JP', label: 'Jepang' },
+  { code: 'SG', label: 'Singapura' },
+  { code: 'MY', label: 'Malaysia' },
+  { code: 'AE', label: 'Uni Emirat Arab (UEA)' },
+  { code: 'SA', label: 'Saudi Arabia' },
+] as const;
+
+export const COUNTRY_NAME_MAP: Record<string, string> = Object.fromEntries(
+  DESTINATION_COUNTRIES.map((c) => [c.code, c.label])
+);
+
 export const KATEGORI_PRESETS = [
   'Makanan',
   'Minuman',
@@ -76,7 +98,11 @@ export const itemFormSchema = z.object({
 export type ItemFormValues = z.infer<typeof itemFormSchema>;
 
 export const loginFormSchema = z.object({
-  username: z.string().trim().min(1, 'Username wajib diisi.'),
+  username: z
+    .string()
+    .trim()
+    .min(3, 'Username minimal 3 karakter.')
+    .max(50, 'Username maksimal 50 karakter.'),
   password: z.string().min(1, 'Kata sandi wajib diisi.'),
 });
 

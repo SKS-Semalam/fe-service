@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { Item, ItemPayload } from '@/types/api';
 import { createItem, fetchItems, updateItem } from '@/services/api';
+import { COUNTRY_NAME_MAP } from '@/schemas/itemSchema';
 import { formatRelativeTime, maskPhoneNumber } from '@/utils/format';
 import { useToast } from '@/contexts/ToastContext';
 import { RiskBadge, StatusBadge } from '@/components/Badges';
@@ -26,14 +27,6 @@ const PERIOD_LABELS: Record<PeriodOption, string> = {
   '30d': '30 Hari Terakhir',
   '7d': '7 Hari Terakhir',
   month: 'Bulan Ini',
-};
-
-const COUNTRY_NAMES: Record<string, string> = {
-  KR: 'Korea Selatan',
-  MY: 'Malaysia',
-  SG: 'Singapura',
-  JP: 'Jepang',
-  TW: 'Taiwan',
 };
 
 export function OverviewPage() {
@@ -634,7 +627,7 @@ export function OverviewPage() {
                     {recentItems.map((item) => {
                       const shortCode = `GS-${item.id.slice(0, 6).toUpperCase()}`;
                       const destName = item.negara_tujuan
-                        ? COUNTRY_NAMES[item.negara_tujuan] || item.negara_tujuan
+                        ? COUNTRY_NAME_MAP[item.negara_tujuan] || item.negara_tujuan
                         : item.source === 'whatsapp'
                         ? 'WhatsApp'
                         : 'Input Manual';

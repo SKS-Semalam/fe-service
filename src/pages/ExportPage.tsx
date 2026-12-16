@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { ApiClientError, exportManifest, fetchItems } from '@/services/api';
+import { COUNTRY_NAME_MAP } from '@/schemas/itemSchema';
 import { formatExactWIB, formatIDR } from '@/utils/format';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -64,7 +65,8 @@ export function ExportPage() {
   const approvedItems = useMemo(() => {
     const raw = approvedData?.data ?? [];
     return raw.filter((item) => {
-      if (!item.approved_at) return !fromDate && !toDate;
+      if (!fromDate && !toDate) return true;
+      if (!item.approved_at) return false;
       const d = item.approved_at.slice(0, 10);
       if (fromDate && d < fromDate) return false;
       if (toDate && d > toDate) return false;
@@ -196,10 +198,10 @@ export function ExportPage() {
           {/* Navy Approved-only Banner */}
           <div className="rounded-[8px] bg-[#0E3E81] px-4 py-3.5 text-white">
             <p className="text-[12px] font-semibold uppercase tracking-wide">
-              HANYA DATA DISETUJUI
+              HANYA DATA DISETUJUI · MANIFES KARGO
             </p>
             <p className="mt-0.5 text-[13px] text-white/90">
-              Barang Menunggu Validasi, Ditinjau, dan Dihapus selalu dikecualikan.
+              Ekspor hanya menyertakan barang berstatus Disetujui pada rentang tanggal yang dipilih. Data Menunggu Validasi dan Dihapus otomatis dikecualikan.
             </p>
           </div>
 
@@ -602,6 +604,7 @@ export function ExportPage() {
                           <th className="px-3.5 py-2.5">No</th>
                           <th className="px-3.5 py-2.5">Nama Barang</th>
                           <th className="px-3.5 py-2.5">Kategori</th>
+                          <th className="px-3.5 py-2.5">Tujuan</th>
                           <th className="px-3.5 py-2.5">Jumlah</th>
                           <th className="px-3.5 py-2.5">Satuan</th>
                           <th className="px-3.5 py-2.5 text-right">Estimasi Nilai (Rp)</th>
@@ -617,6 +620,11 @@ export function ExportPage() {
                               {item.nama_barang}
                             </td>
                             <td className="px-3.5 py-2.5 text-[#0F172A]">{item.kategori}</td>
+                            <td className="px-3.5 py-2.5 text-[#0E3E81] font-medium">
+                              {item.negara_tujuan
+                                ? `${COUNTRY_NAME_MAP[item.negara_tujuan] || item.negara_tujuan} (${item.negara_tujuan})`
+                                : '-'}
+                            </td>
                             <td className="px-3.5 py-2.5 text-[#0F172A]">{item.jumlah}</td>
                             <td className="px-3.5 py-2.5 text-[#0F172A]">{item.satuan}</td>
                             <td className="px-3.5 py-2.5 text-right font-medium text-[#0F172A] whitespace-nowrap">

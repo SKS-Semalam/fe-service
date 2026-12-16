@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { Item, ItemPayload } from '@/types/api';
 import {
+  DESTINATION_COUNTRIES,
   itemFormSchema,
   KATEGORI_PRESETS,
   SATUAN_OPTIONS,
@@ -391,11 +392,11 @@ export function ItemForm({
             className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[14px] text-[#0F172A] focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
           >
             <option value="">Belum ditentukan</option>
-            <option value="KR">Korea Selatan (KR)</option>
-            <option value="MY">Malaysia (MY)</option>
-            <option value="SG">Singapura (SG)</option>
-            <option value="JP">Jepang (JP)</option>
-            <option value="TW">Taiwan (TW)</option>
+            {DESTINATION_COUNTRIES.map((country) => (
+              <option key={country.code} value={country.code}>
+                {country.label} ({country.code})
+              </option>
+            ))}
           </select>
           {errors.negara_tujuan && (
             <p id="err-negara_tujuan" className="mt-1 text-[12px] text-[#B91C1C]">
