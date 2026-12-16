@@ -173,11 +173,11 @@ export function ValidationPage() {
   if (isLoading) {
     return (
       <div className="space-y-5">
-        <div className="h-5 w-44 animate-pulse rounded bg-[#E2E8F0]" />
-        <div className="h-16 animate-pulse rounded-[12px] bg-white border border-[#E2E8F0]" />
+        <div className="h-5 w-44 rounded bg-[#ECEFF4]" />
+        <div className="h-16 rounded-[12px] bg-white border border-[#111827]/[0.08]" />
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          <div className="h-80 animate-pulse rounded-[12px] bg-white border border-[#E2E8F0] lg:col-span-2" />
-          <div className="h-80 animate-pulse rounded-[12px] bg-white border border-[#E2E8F0]" />
+          <div className="h-80 rounded-[12px] bg-white border border-[#111827]/[0.08] lg:col-span-2" />
+          <div className="h-80 rounded-[12px] bg-white border border-[#111827]/[0.08]" />
         </div>
       </div>
     );
@@ -223,20 +223,20 @@ export function ValidationPage() {
           <ArrowLeft className="h-4 w-4" />
           Kembali ke Data Barang
         </Link>
-        <div className="flex flex-col items-center justify-center rounded-[12px] border border-[#E2E8F0] bg-white px-6 py-16 text-center">
+        <div className="flex flex-col items-center justify-center rounded-[12px] border border-[#111827]/[0.08] bg-white px-6 py-16 text-center">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EAF8EF] text-[#0F6B34]">
             <CheckCircle2 className="h-6 w-6" />
           </div>
-          <h2 className="mt-4 text-[18px] font-semibold text-[#0F172A]">
+          <h2 className="mt-4 text-[18px] font-semibold text-[#111827]">
             Semua barang sudah divalidasi!
           </h2>
-          <p className="mt-1 max-w-md text-[14px] text-[#64748B]">
+          <p className="mt-1 max-w-md text-[14px] text-[#6B7487]">
             Tidak ada barang berstatus Menunggu Validasi saat ini.
           </p>
           <div className="mt-5 flex gap-3">
             <Link
               to="/barang/masuk"
-              className="rounded-[8px] border border-[#E2E8F0] bg-white px-4 py-2 text-[13px] font-medium text-[#0F172A] hover:bg-[#F5F7FA]"
+              className="rounded-[8px] border border-[#111827]/[0.08] bg-white px-4 py-2 text-[13px] font-medium text-[#111827] hover:bg-[#F5F7FA]"
             >
               Lihat Barang Masuk
             </Link>
@@ -268,14 +268,14 @@ export function ValidationPage() {
 
         {queueItems.length > 1 && (
           <div className="flex w-full sm:w-auto flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 text-[12px]">
-            <span className="text-[#64748B]">
+            <span className="text-[#6B7487]">
               Antrean validasi ({queueItems.length}):
             </span>
             <select
               aria-label="Pilih barang dari antrean validasi"
               value={item.id}
               onChange={(e) => navigate(`/barang/validasi/${e.target.value}`)}
-              className="w-full sm:w-auto rounded-[8px] border border-[#E2E8F0] bg-white px-3 py-1.5 text-[12px] font-medium text-[#0F172A] focus:border-[#0E3E81] focus:outline-none"
+              className="w-full sm:w-auto rounded-[8px] border border-[#111827]/[0.08] bg-white px-3 py-1.5 text-[12px] font-medium text-[#111827] focus:border-[#0E3E81] focus:outline-none"
             >
               {queueItems.map((q) => (
                 <option key={q.id} value={q.id}>
@@ -290,10 +290,10 @@ export function ValidationPage() {
       {/* Page Heading */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-[24px] sm:text-[30px] font-semibold leading-tight text-[#0F172A]">
+          <h1 className="text-[24px] sm:text-[26px] font-bold leading-8 tracking-[-0.02em] text-[#111827]">
             Validasi Barang
           </h1>
-          <p className="mt-0.5 text-[14px] text-[#64748B]">
+          <p className="mt-1 text-[13.5px] text-[#6B7487]">
             {shortCode} · Tinjau barang yang dikirim sebelum mengambil keputusan.
           </p>
         </div>
@@ -309,41 +309,41 @@ export function ValidationPage() {
         {/* Left Column (2/3) */}
         <div className="space-y-5 lg:col-span-2">
           {/* Card 1: Item Summary */}
-          <div className="rounded-[12px] border border-[#E2E8F0] bg-white p-6 space-y-5">
+          <div className="rounded-[12px] border border-[#111827]/[0.08] bg-white p-6 space-y-5">
             <div>
-              <h2 className="text-[22px] font-semibold leading-[30px] text-[#0F172A]">
+              <h2 className="text-[22px] font-semibold leading-[30px] text-[#111827]">
                 {item.nama_barang}
               </h2>
-              <p className="mt-1 text-[14px] text-[#64748B]">
+              <p className="mt-1 text-[14px] text-[#6B7487]">
                 {item.catatan_admin ||
                   `Kategori ${item.kategori} dengan estimasi nilai ${formatIDR(item.estimasi_nilai)}.`}
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 border-t border-[#E2E8F0] pt-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 border-t border-[#111827]/[0.08] pt-4 sm:grid-cols-2">
               <div>
-                <span className="text-[12px] text-[#64748B]">Jumlah &amp; Nilai</span>
-                <p className="mt-0.5 text-[14px] font-semibold text-[#0F172A]">
+                <span className="text-[12px] text-[#6B7487]">Jumlah &amp; Nilai</span>
+                <p className="mt-0.5 text-[14px] font-semibold text-[#111827]">
                   {item.jumlah} {item.satuan} · {formatIDR(item.estimasi_nilai)}
                 </p>
               </div>
               <div>
-                <span className="text-[12px] text-[#64748B]">Tanggal diterima</span>
-                <p className="mt-0.5 text-[14px] font-semibold text-[#0F172A]">
+                <span className="text-[12px] text-[#6B7487]">Tanggal diterima</span>
+                <p className="mt-0.5 text-[14px] font-semibold text-[#111827]">
                   {formatExactWIB(item.created_at)}
                 </p>
               </div>
               <div>
-                <span className="text-[12px] text-[#64748B]">Kategori &amp; Tujuan</span>
-                <p className="mt-0.5 text-[14px] font-semibold text-[#0F172A]">
+                <span className="text-[12px] text-[#6B7487]">Kategori &amp; Tujuan</span>
+                <p className="mt-0.5 text-[14px] font-semibold text-[#111827]">
                   {item.kategori}
                   {item.negara_tujuan ? ` · Tujuan ${item.negara_tujuan}` : ''}
                 </p>
               </div>
               <div>
-                <span className="text-[12px] text-[#64748B]">Nomor WhatsApp</span>
+                <span className="text-[12px] text-[#6B7487]">Nomor WhatsApp</span>
                 <div className="mt-0.5 flex items-center gap-2">
-                  <span className="text-[14px] font-semibold text-[#0F172A]">
+                  <span className="text-[14px] font-semibold text-[#111827]">
                     {showPhone
                       ? item.customer_phone || '-'
                       : maskPhoneNumber(item.customer_phone)}
@@ -366,41 +366,41 @@ export function ValidationPage() {
               </div>
             </div>
 
-            <div className="border-t border-[#E2E8F0] pt-3 text-[12px] font-medium text-[#64748B]">
+            <div className="border-t border-[#111827]/[0.08] pt-3 text-[12px] font-medium text-[#6B7487]">
               SUMBER / {item.source === 'whatsapp' ? 'Pengiriman WhatsApp' : 'Input Manual Admin'} · {shortCode}
             </div>
           </div>
 
           {/* Card 2: Pesan WhatsApp asli */}
-          <div className="rounded-[12px] border border-[#E2E8F0] bg-white p-6 space-y-3">
+          <div className="rounded-[12px] border border-[#111827]/[0.08] bg-white p-6 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[16px] font-semibold text-[#0F172A]">
+              <h3 className="text-[16px] font-semibold text-[#111827]">
                 Pesan WhatsApp asli
               </h3>
-              <span className="text-[12px] text-[#64748B]">
+              <span className="text-[12px] text-[#6B7487]">
                 {formatExactWIB(item.created_at)}
               </span>
             </div>
 
             {item.original_message ? (
-              <div className="rounded-[8px] bg-[#F7F9FC] p-4 text-[14px] leading-[22px] text-[#0F172A]">
+              <div className="rounded-[8px] bg-[#F7F9FC] p-4 text-[14px] leading-[22px] text-[#111827]">
                 “{item.original_message}”
               </div>
             ) : (
-              <div className="flex items-center gap-2 rounded-[8px] bg-[#F7F9FC] p-4 text-[13px] text-[#64748B]">
+              <div className="flex items-center gap-2 rounded-[8px] bg-[#F7F9FC] p-4 text-[13px] text-[#6B7487]">
                 <PackageOpen className="h-4 w-4 shrink-0" />
                 <span>Barang ini didaftarkan langsung secara manual oleh administrator.</span>
               </div>
             )}
 
-            <p className="text-[12px] text-[#64748B]">
+            <p className="text-[12px] text-[#6B7487]">
               Pesan asli disimpan untuk peninjauan administrator terhadap hasil ekstraksi AI.
             </p>
           </div>
 
           {/* Card 3: Riwayat validasi */}
-          <div className="rounded-[12px] border border-[#E2E8F0] bg-white p-6 space-y-4">
-            <h3 className="text-[16px] font-semibold text-[#0F172A]">
+          <div className="rounded-[12px] border border-[#111827]/[0.08] bg-white p-6 space-y-4">
+            <h3 className="text-[16px] font-semibold text-[#111827]">
               Riwayat validasi
             </h3>
 
@@ -408,10 +408,10 @@ export function ValidationPage() {
               <div className="flex items-start gap-3">
                 <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0E3E81]" />
                 <div>
-                  <p className="font-semibold text-[#0F172A]">
+                  <p className="font-semibold text-[#111827]">
                     Barang diterima melalui {item.source === 'whatsapp' ? 'WhatsApp' : 'Input Manual'}
                   </p>
-                  <p className="text-[12px] text-[#64748B]">
+                  <p className="text-[12px] text-[#6B7487]">
                     {formatExactWIB(item.created_at)} · Penerimaan sistem
                   </p>
                 </div>
@@ -424,10 +424,10 @@ export function ValidationPage() {
                   }`}
                 />
                 <div>
-                  <p className="font-semibold text-[#0F172A]">
+                  <p className="font-semibold text-[#111827]">
                     AI menilai potensi risiko ({item.risk_level ?? 'belum dinilai'}) — belum ada keputusan
                   </p>
-                  <p className="text-[12px] text-[#64748B]">
+                  <p className="text-[12px] text-[#6B7487]">
                     Skor risiko ML: {typeof item.risk_score === 'number' ? item.risk_score.toFixed(2) : '-'}
                     {item.risk_model_version ? ` · Model ${item.risk_model_version}` : ' · Analisis pendukung'}
                   </p>
@@ -445,14 +445,14 @@ export function ValidationPage() {
                   }`}
                 />
                 <div>
-                  <p className="font-semibold text-[#0F172A]">
+                  <p className="font-semibold text-[#111827]">
                     {item.status === 'approved'
                       ? 'Disetujui administrator'
                       : item.status === 'deleted'
                       ? 'Ditolak / dihapus administrator'
                       : 'Menunggu validasi administrator'}
                   </p>
-                  <p className="text-[12px] text-[#64748B]">
+                  <p className="text-[12px] text-[#6B7487]">
                     {item.approved_at
                       ? formatExactWIB(item.approved_at)
                       : 'Belum ada persetujuan atau penolakan'}
@@ -483,7 +483,7 @@ export function ValidationPage() {
               <RiskBadge riskLevel={item.risk_level} riskScore={item.risk_score} showScore />
               <span
                 className={`text-[12px] font-medium ${
-                  isHighRisk ? 'text-[#B91C1C]' : 'text-[#64748B]'
+                  isHighRisk ? 'text-[#B91C1C]' : 'text-[#6B7487]'
                 }`}
               >
                 {isHighRisk
@@ -493,10 +493,10 @@ export function ValidationPage() {
             </div>
 
             <div className="space-y-2 text-[13px]">
-              <p className="font-semibold text-[#0F172A]">Alasan barang ditandai</p>
-              <ul className="list-disc space-y-1.5 pl-4 text-[#64748B]">
+              <p className="font-semibold text-[#111827]">Alasan barang ditandai</p>
+              <ul className="list-disc space-y-1.5 pl-4 text-[#6B7487]">
                 {item.risk_reason && (
-                  <li className="text-[#0F172A]">{item.risk_reason}</li>
+                  <li className="text-[#111827]">{item.risk_reason}</li>
                 )}
                 {isHighRisk ? (
                   <>
@@ -526,30 +526,30 @@ export function ValidationPage() {
               <p className="font-semibold text-[#0E3E81]">
                 Langkah berikutnya yang disarankan
               </p>
-              <p className="text-[#64748B]">
+              <p className="text-[#6B7487]">
                 {isHighRisk
                   ? 'Konfirmasi ulang isi paket dan persyaratan pengiriman ke pelanggan sebelum menyetujui.'
                   : 'Setujui barang jika seluruh data ekstraksi sudah sesuai.'}
               </p>
             </div>
 
-            <div className="rounded-[8px] border border-[#E2E8F0] bg-[#F7F9FC] p-3.5 text-[12px]">
+            <div className="rounded-[8px] border border-[#111827]/[0.08] bg-[#F7F9FC] p-3.5 text-[12px]">
               <p className="font-semibold text-[#0E3E81]">
                 AI tidak pernah menyetujui barang secara otomatis.
               </p>
-              <p className="mt-0.5 text-[#64748B]">
+              <p className="mt-0.5 text-[#6B7487]">
                 Setiap barang harus divalidasi manual oleh administrator.
               </p>
             </div>
           </div>
 
           {/* Card 2: Tinjauan wajib risiko tinggi */}
-          <div className="rounded-[12px] border border-[#E2E8F0] bg-white p-5 space-y-3">
+          <div className="rounded-[12px] border border-[#111827]/[0.08] bg-white p-5 space-y-3">
             <div>
-              <h3 className="text-[16px] font-semibold text-[#0F172A]">
+              <h3 className="text-[16px] font-semibold text-[#111827]">
                 {isHighRisk ? 'Tinjauan wajib risiko tinggi' : 'Checklist validasi'}
               </h3>
-              <p className="mt-0.5 text-[12px] text-[#64748B]">
+              <p className="mt-0.5 text-[12px] text-[#6B7487]">
                 Selesaikan sebelum mengonfirmasi persetujuan.
               </p>
             </div>
@@ -567,26 +567,34 @@ export function ValidationPage() {
                     onChange={() => toggleStep(idx)}
                     className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#0E3E81] focus:ring-[#0E3E81]"
                   />
-                  <span className="text-[13px] leading-5 text-[#0F172A]">{label}</span>
+                  <span className="text-[13px] leading-5 text-[#111827]">{label}</span>
                 </label>
               ))}
             </div>
 
-            <p className="border-t border-[#E2E8F0] pt-3 text-[12px] text-[#64748B]">
-              Administrator tetap bertanggung jawab atas keputusan akhir.
+            <p className="border-t border-[#111827]/[0.08] pt-3 text-[12px] text-[#6B7487]">
+              {isPending && !allChecked ? (
+                <span className="font-medium text-[#9A6A00]">
+                  Centang seluruh checklist di atas untuk mengaktifkan tombol Setujui Barang.
+                </span>
+              ) : (
+                'Administrator tetap bertanggung jawab atas keputusan akhir.'
+              )}
             </p>
           </div>
         </div>
       </div>
 
       {/* Bottom Sticky Action Bar */}
-      <div className="flex flex-col gap-3 rounded-[12px] border border-[#E2E8F0] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-[12px] border border-[#111827]/[0.08] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-[13px] font-semibold text-[#0E3E81]">
             Validasi manual administrator diperlukan
           </p>
-          <p className="text-[12px] text-[#64748B]">
-            Saran AI tidak pernah mengubah status validasi barang.
+          <p className="text-[12px] text-[#6B7487]">
+            {isPending && !allChecked
+              ? 'Selesaikan seluruh checklist validasi sebelum menyetujui barang.'
+              : 'Saran AI tidak pernah mengubah status validasi barang.'}
           </p>
         </div>
 
@@ -595,21 +603,23 @@ export function ValidationPage() {
             <button
               type="button"
               onClick={() => setEditDrawerOpen(true)}
-              className="inline-flex h-[42px] w-full sm:w-auto items-center justify-center rounded-[8px] border border-[#E2E8F0] bg-white px-5 text-[13px] font-medium text-[#0F172A] hover:bg-[#F5F7FA]"
+              className="inline-flex h-10 w-full sm:w-auto items-center justify-center rounded-[8px] border border-[#111827]/[0.08] bg-white px-5 text-[13px] font-medium text-[#111827] hover:bg-[#F5F7FA]"
             >
               Ubah Barang
             </button>
             <button
               type="button"
               onClick={() => setRejectDialogOpen(true)}
-              className="inline-flex h-[42px] w-full sm:w-auto items-center justify-center rounded-[8px] border border-[#B91C1C] bg-white px-5 text-[13px] font-medium text-[#B91C1C] hover:bg-[#FEF0F0]"
+              className="inline-flex h-10 w-full sm:w-auto items-center justify-center rounded-[8px] border border-[#B91C1C] bg-white px-5 text-[13px] font-medium text-[#B91C1C] hover:bg-[#FEF0F0]"
             >
               Tolak Barang
             </button>
             <button
               type="button"
+              disabled={!allChecked}
               onClick={() => setApproveDialogOpen(true)}
-              className="inline-flex h-[42px] w-full sm:w-auto items-center justify-center gap-2 rounded-[8px] bg-[#0E3E81] px-6 text-[13px] font-medium text-white hover:bg-[#0A2E61]"
+              title={!allChecked ? 'Centang semua checklist validasi terlebih dahulu' : undefined}
+              className="inline-flex h-10 w-full sm:w-auto items-center justify-center gap-2 rounded-[8px] bg-[#0E3E81] px-6 text-[13px] font-medium text-white hover:bg-[#0A2E61] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Check className="h-4 w-4" />
               Setujui Barang
@@ -618,7 +628,7 @@ export function ValidationPage() {
         ) : (
           <Link
             to="/barang/masuk"
-            className="inline-flex h-[42px] items-center justify-center rounded-[8px] border border-[#E2E8F0] bg-white px-5 text-[13px] font-medium text-[#0F172A] hover:bg-[#F5F7FA]"
+            className="inline-flex h-10 items-center justify-center rounded-[8px] border border-[#111827]/[0.08] bg-white px-5 text-[13px] font-medium text-[#111827] hover:bg-[#F5F7FA]"
           >
             Kembali ke Daftar Barang
           </Link>
@@ -683,17 +693,17 @@ export function ValidationPage() {
       {/* Confirm Rejection / Delete Dialog with Reason */}
       {rejectDialogOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-4 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/50 p-4 backdrop-blur-[1px]"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md rounded-[12px] border border-[#E2E8F0] bg-white p-6 shadow-xl">
+          <div className="w-full max-w-md rounded-[12px] border border-[#111827]/[0.08] bg-white p-6 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-[16px] font-semibold text-[#0F172A]">
+                <h3 className="text-[16px] font-semibold text-[#111827]">
                   Tolak &amp; Hapus Barang?
                 </h3>
-                <p className="mt-1 text-[13px] text-[#64748B]">
+                <p className="mt-1 text-[13px] text-[#6B7487]">
                   Barang <strong>{item.nama_barang}</strong> akan ditandai sebagai{' '}
                   <strong>Dihapus</strong> dan tidak masuk ke ekspor manifes.
                 </p>
@@ -702,7 +712,7 @@ export function ValidationPage() {
                 type="button"
                 onClick={() => setRejectDialogOpen(false)}
                 disabled={rejectMutation.isPending}
-                className="rounded-md p-1 text-[#64748B] hover:bg-[#F5F7FA]"
+                className="rounded-md p-1 text-[#6B7487] hover:bg-[#F5F7FA]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -711,7 +721,7 @@ export function ValidationPage() {
             <div className="mt-4">
               <label
                 htmlFor="reject-reason"
-                className="block text-[13px] font-medium text-[#0F172A]"
+                className="block text-[13px] font-medium text-[#111827]"
               >
                 Alasan Penolakan (Opsional)
               </label>
@@ -721,7 +731,7 @@ export function ValidationPage() {
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder="Contoh: Barang termasuk kategori terlarang tanpa izin SDS."
-                className="mt-1.5 w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3 py-2 text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#B91C1C] focus:outline-none"
+                className="mt-1.5 w-full rounded-[8px] border border-[#111827]/[0.08] bg-white px-3 py-2 text-[13px] text-[#111827] placeholder:text-[#6B7487] focus:border-[#B91C1C] focus:outline-none"
               />
             </div>
 
@@ -730,7 +740,7 @@ export function ValidationPage() {
                 type="button"
                 onClick={() => setRejectDialogOpen(false)}
                 disabled={rejectMutation.isPending}
-                className="rounded-[8px] border border-[#E2E8F0] bg-white px-4 py-2 text-[13px] font-medium text-[#0F172A] hover:bg-[#F5F7FA]"
+                className="rounded-[8px] border border-[#111827]/[0.08] bg-white px-4 py-2 text-[13px] font-medium text-[#111827] hover:bg-[#F5F7FA]"
               >
                 Batal
               </button>

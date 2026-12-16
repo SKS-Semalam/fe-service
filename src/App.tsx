@@ -1,17 +1,41 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { AppShell } from '@/components/AppShell';
-import { LoginPage } from '@/pages/LoginPage';
-import { OverviewPage } from '@/pages/OverviewPage';
-import { DataBarangHubPage } from '@/pages/DataBarangHubPage';
-import { ItemsPage } from '@/pages/ItemsPage';
-import { ItemFormPage } from '@/pages/ItemFormPage';
-import { ValidationPage } from '@/pages/ValidationPage';
-import { ApprovedItemsPage } from '@/pages/ApprovedItemsPage';
-import { ExportPage } from '@/pages/ExportPage';
+
+const LoginPage = lazy(() => import('@/pages/LoginPage').then((m) => ({ default: m.LoginPage })));
+const OverviewPage = lazy(() =>
+  import('@/pages/OverviewPage').then((m) => ({ default: m.OverviewPage }))
+);
+const DataBarangHubPage = lazy(() =>
+  import('@/pages/DataBarangHubPage').then((m) => ({ default: m.DataBarangHubPage }))
+);
+const ItemsPage = lazy(() => import('@/pages/ItemsPage').then((m) => ({ default: m.ItemsPage })));
+const ItemFormPage = lazy(() =>
+  import('@/pages/ItemFormPage').then((m) => ({ default: m.ItemFormPage }))
+);
+const ValidationPage = lazy(() =>
+  import('@/pages/ValidationPage').then((m) => ({ default: m.ValidationPage }))
+);
+const ApprovedItemsPage = lazy(() =>
+  import('@/pages/ApprovedItemsPage').then((m) => ({ default: m.ApprovedItemsPage }))
+);
+const OrdersPage = lazy(() =>
+  import('@/pages/OrdersPage').then((m) => ({ default: m.OrdersPage }))
+);
+const ExportPage = lazy(() =>
+  import('@/pages/ExportPage').then((m) => ({ default: m.ExportPage }))
+);
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-[40vh] items-center justify-center text-[13px] text-[#64748B]">
+      Memuat halaman…
+    </div>
+  );
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -39,7 +63,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuth();
   if (isAuthenticated) {
-    return <Navigate to="/barang" replace />;
+    return <Navigate to="/" replace />;
   }
   return <>{children}</>;
 }
@@ -50,89 +74,99 @@ export function App() {
       <ToastProvider>
         <AuthProvider>
           <BrowserRouter>
-            <Routes>
-              <Route
-                path="/login"
-                element={
-                  <PublicOnlyRoute>
-                    <LoginPage />
-                  </PublicOnlyRoute>
-                }
-              />
-              <Route
-                path="/"
-                element={
-                  <ProtectedRoute>
-                    <OverviewPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/barang"
-                element={
-                  <ProtectedRoute>
-                    <DataBarangHubPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/barang/masuk"
-                element={
-                  <ProtectedRoute>
-                    <ItemsPage mode="incoming" />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/barang/baru"
-                element={
-                  <ProtectedRoute>
-                    <ItemFormPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/barang/:id/edit"
-                element={
-                  <ProtectedRoute>
-                    <ItemFormPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/barang/validasi"
-                element={
-                  <ProtectedRoute>
-                    <ValidationPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/barang/validasi/:id"
-                element={
-                  <ProtectedRoute>
-                    <ValidationPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/barang/disetujui"
-                element={
-                  <ProtectedRoute>
-                    <ApprovedItemsPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/ekspor"
-                element={
-                  <ProtectedRoute>
-                    <ExportPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
+                <Route
+                  path="/login"
+                  element={
+                    <PublicOnlyRoute>
+                      <LoginPage />
+                    </PublicOnlyRoute>
+                  }
+                />
+                <Route
+                  path="/"
+                  element={
+                    <ProtectedRoute>
+                      <OverviewPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/barang"
+                  element={
+                    <ProtectedRoute>
+                      <DataBarangHubPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/barang/masuk"
+                  element={
+                    <ProtectedRoute>
+                      <ItemsPage mode="incoming" />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/barang/baru"
+                  element={
+                    <ProtectedRoute>
+                      <ItemFormPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/barang/:id/edit"
+                  element={
+                    <ProtectedRoute>
+                      <ItemFormPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/barang/validasi"
+                  element={
+                    <ProtectedRoute>
+                      <ValidationPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/barang/validasi/:id"
+                  element={
+                    <ProtectedRoute>
+                      <ValidationPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/barang/disetujui"
+                  element={
+                    <ProtectedRoute>
+                      <ApprovedItemsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/orders"
+                  element={
+                    <ProtectedRoute>
+                      <OrdersPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/ekspor"
+                  element={
+                    <ProtectedRoute>
+                      <ExportPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
           </BrowserRouter>
         </AuthProvider>
       </ToastProvider>

@@ -1,24 +1,33 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import type {
   ApiErrorPayload,
+  CreateOrderPayload,
   HealthResponse,
   ItemPayload,
   ItemResponse,
   ItemsListResponse,
   ItemsQueryParams,
   LoginResponse,
+  OrderResponse,
+  OrdersListResponse,
+  OrdersQueryParams,
+  UpdateOrderPayload,
 } from '@/types/api';
 
 import {
   mockApproveItem,
   mockCreateItem,
+  mockCreateOrder,
   mockDeleteItem,
   mockExportManifest,
   mockFetchHealth,
   mockFetchItemById,
   mockFetchItems,
+  mockFetchOrderById,
+  mockFetchOrders,
   mockLogin,
   mockUpdateItem,
+  mockUpdateOrder,
 } from './mockApi';
 
 const API_BASE_URL = (
@@ -160,6 +169,29 @@ export async function fetchItems(params: ItemsQueryParams = {}): Promise<ItemsLi
   return res.data;
 }
 
+export async function fetchAllItems(
+  params: Omit<ItemsQueryParams, 'page' | 'limit'> = {},
+  maxPages = 10
+): Promise<ItemsListResponse> {
+  const firstPage = await fetchItems({ ...params, page: 1, limit: 100 });
+  const totalPages = Math.min(firstPage.meta.total_pages, maxPages);
+  if (totalPages <= 1) return firstPage;
+
+  const pageNumbers = Array.from({ length: totalPages - 1 }, (_, idx) => idx + 2);
+  const restPages = await Promise.all(
+    pageNumbers.map((page) => fetchItems({ ...params, page, limit: 100 }))
+  );
+
+  return {
+    data: [firstPage.data, ...restPages.map((p) => p.data)].flat(),
+    meta: {
+      ...firstPage.meta,
+      limit: firstPage.meta.total,
+    },
+    summary: firstPage.summary,
+  };
+}
+
 export async function fetchItemById(id: string): Promise<ItemResponse> {
   if (USE_MOCK_API) return mockFetchItemById(id);
   const res = await apiClient.get<ItemResponse>(`/items/${id}`);
@@ -195,13 +227,17 @@ export async function approveItem(
 
 export async function exportManifest(params: {
   format: 'xlsx' | 'csv';
+  template?: 'customs' | 'legacy';
+  order_id?: string;
   from?: string;
   to?: string;
 }): Promise<{ blob: Blob; filename: string }> {
   if (USE_MOCK_API) return mockExportManifest(params);
-  const { format, from, to } = params;
+  const { format, template, order_id, from, to } = params;
   const cleanParams = Object.fromEntries(
-    Object.entries({ format, from, to }).filter(([, v]) => v !== undefined && v !== '')
+    Object.entries({ format, template, order_id, from, to }).filter(
+      ([, v]) => v !== undefined && v !== ''
+    )
   );
   const res = await apiClient.get<Blob>('/export', {
     params: cleanParams,
@@ -217,4 +253,34 @@ export async function exportManifest(params: {
   }
 
   return { blob: res.data, filename };
+}
+
+export async function fetchOrders(params: OrdersQueryParams = {}): Promise<OrdersListResponse> {
+  if (USE_MOCK_API) return mockFetchOrders(params);
+  const cleanParams = Object.fromEntries(
+    Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
+  );
+  const res = await apiClient.get<OrdersListResponse>('/orders', { params: cleanParams });
+  return res.data;
+}
+
+export async function fetchOrderById(id: string): Promise<OrderResponse> {
+  if (USE_MOCK_API) return mockFetchOrderById(id);
+  const res = await apiClient.get<OrderResponse>(`/orders/${id}`);
+  return res.data;
+}
+
+export async function createOrder(payload: CreateOrderPayload): Promise<OrderResponse> {
+  if (USE_MOCK_API) return mockCreateOrder(payload);
+  const res = await apiClient.post<OrderResponse>('/orders', payload);
+  return res.data;
+}
+
+export async function updateOrder(
+  id: string,
+  payload: UpdateOrderPayload
+): Promise<OrderResponse> {
+  if (USE_MOCK_API) return mockUpdateOrder(id, payload);
+  const res = await apiClient.patch<OrderResponse>(`/orders/${id}`, payload);
+  return res.data;
 }

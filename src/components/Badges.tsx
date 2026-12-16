@@ -13,23 +13,23 @@ import type { ItemSource, ItemStatus, RiskLevel } from '@/types/api';
 export function StatusBadge({ status }: { status: ItemStatus }) {
   if (status === 'approved') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#EAF8EF] px-2.5 py-1 text-[12px] font-medium leading-[17px] text-[#0F6B34] whitespace-nowrap">
-        <Check className="h-3.5 w-3.5 shrink-0" />
+      <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#EAF8EF] px-2 py-0.5 text-[12px] font-medium leading-4 text-[#0F6B34] whitespace-nowrap">
+        <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
         Disetujui
       </span>
     );
   }
   if (status === 'deleted') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#ECEFF3] px-2.5 py-1 text-[12px] font-medium leading-[17px] text-[#5B6678] whitespace-nowrap">
-        <Ban className="h-3.5 w-3.5 shrink-0" />
+      <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#ECEFF4] px-2 py-0.5 text-[12px] font-medium leading-4 text-[#4B5565] whitespace-nowrap">
+        <Ban className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
         Dihapus
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#FFF7DC] px-2.5 py-1 text-[12px] font-medium leading-[17px] text-[#855E00] whitespace-nowrap">
-      <Clock className="h-3.5 w-3.5 shrink-0" />
+    <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#FFF7DC] px-2 py-0.5 text-[12px] font-medium leading-4 text-[#855E00] whitespace-nowrap">
+      <Clock className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
       Menunggu Validasi
     </span>
   );
@@ -46,7 +46,7 @@ export function RiskBadge({
 }) {
   if (!riskLevel) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#ECEFF3] px-2.5 py-1 text-[12px] font-medium leading-[17px] text-[#5B6678] whitespace-nowrap">
+      <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#ECEFF4] px-2 py-0.5 text-[12px] font-medium leading-4 text-[#4B5565] whitespace-nowrap">
         Belum Dinilai
       </span>
     );
@@ -61,9 +61,9 @@ export function RiskBadge({
     return (
       <span
         title={title}
-        className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#FEF0F0] px-2.5 py-1 text-[12px] font-semibold leading-[17px] text-[#B91C1C] whitespace-nowrap"
+        className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#FEF0F0] px-2 py-0.5 text-[12px] font-medium leading-4 tabular-nums text-[#DC2626] whitespace-nowrap"
       >
-        <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
+        <ShieldAlert className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
         Risiko Tinggi{scoreText}
       </span>
     );
@@ -73,9 +73,9 @@ export function RiskBadge({
     return (
       <span
         title={title}
-        className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#FFF7DC] px-2.5 py-1 text-[12px] font-medium leading-[17px] text-[#855E00] whitespace-nowrap"
+        className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#FFF7DC] px-2 py-0.5 text-[12px] font-medium leading-4 tabular-nums text-[#855E00] whitespace-nowrap"
       >
-        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+        <AlertTriangle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
         Sedang{scoreText}
       </span>
     );
@@ -84,9 +84,9 @@ export function RiskBadge({
   return (
     <span
       title={title}
-      className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#EAF8EF] px-2.5 py-1 text-[12px] font-medium leading-[17px] text-[#0F6B34] whitespace-nowrap"
+      className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#EAF8EF] px-2 py-0.5 text-[12px] font-medium leading-4 tabular-nums text-[#0F6B34] whitespace-nowrap"
     >
-      <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+      <ShieldCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
       Rendah{scoreText}
     </span>
   );
@@ -95,15 +95,15 @@ export function RiskBadge({
 export function SourceTag({ source }: { source: ItemSource }) {
   if (source === 'whatsapp') {
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0F6B34]">
-        <MessageCircle className="h-3 w-3" />
+      <span className="inline-flex items-center gap-1 text-[12px] font-normal text-[#0F6B34]">
+        <MessageCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
         WhatsApp
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#64748B]">
-      <PenLine className="h-3 w-3" />
+    <span className="inline-flex items-center gap-1 text-[12px] font-normal text-[#6B7487]">
+      <PenLine className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
       Manual
     </span>
   );

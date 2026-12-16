@@ -1,4 +1,5 @@
 import type {
+  CreateOrderPayload,
   HealthResponse,
   Item,
   ItemPayload,
@@ -6,7 +7,12 @@ import type {
   ItemsListResponse,
   ItemsQueryParams,
   LoginResponse,
+  Order,
+  OrderResponse,
+  OrdersListResponse,
+  OrdersQueryParams,
   RiskLevel,
+  UpdateOrderPayload,
 } from '@/types/api';
 import { ApiClientError } from './api';
 
@@ -16,11 +22,14 @@ let mockItems: Item[] = [
   {
     id: '3b1f6a52-7c0e-4a41-9a6e-0f6b1c2d9e11',
     order_id: 'a8c4f7d0-1111-4b2a-8e55-6d7f2c3b4a90',
+    item_position: 1,
     nama_barang: 'Powerbank Lithium 20000mAh',
     kategori: 'Elektronik',
+    brand_info: null,
     jumlah: 2,
     satuan: 'pcs',
     estimasi_nilai: 650000,
+    declared_value: null,
     negara_tujuan: 'KR',
     risk_level: 'high',
     risk_score: 0.94,
@@ -39,11 +48,14 @@ let mockItems: Item[] = [
   {
     id: '4c2a7b63-8d1f-4b52-8b7f-1a7c2d3e0f22',
     order_id: 'b9d5e8e1-2222-4c3b-9f66-7e8a3d4c5b01',
+    item_position: 1,
     nama_barang: 'Kimchi Sawi 1kg',
     kategori: 'Makanan',
+    brand_info: null,
     jumlah: 3,
     satuan: 'pcs',
     estimasi_nilai: 450000,
+    declared_value: null,
     negara_tujuan: 'KR',
     risk_level: 'low',
     risk_score: 0.08,
@@ -62,11 +74,14 @@ let mockItems: Item[] = [
   {
     id: '5d3b8c74-9e2a-4c63-9c8a-2b8d3e4f1a33',
     order_id: 'c0e6f9f2-3333-4d4c-0a77-8f9b4e5d6c12',
+    item_position: 1,
     nama_barang: 'Parfum Aerosol Body Mist 150ml',
     kategori: 'Kosmetik & Perawatan',
+    brand_info: null,
     jumlah: 4,
     satuan: 'pcs',
     estimasi_nilai: 520000,
+    declared_value: null,
     negara_tujuan: 'MY',
     risk_level: 'medium',
     risk_score: 0.56,
@@ -85,11 +100,14 @@ let mockItems: Item[] = [
   {
     id: '6e4c9d85-0f3b-4d74-8d9b-3c9e4f5a2b44',
     order_id: null,
+    item_position: null,
     nama_barang: 'Dodol Garut Box Oleh-Oleh',
     kategori: 'Makanan',
+    brand_info: null,
     jumlah: 5,
     satuan: 'box',
     estimasi_nilai: 250000,
+    declared_value: null,
     negara_tujuan: 'MY',
     risk_level: 'low',
     risk_score: 0.05,
@@ -108,11 +126,14 @@ let mockItems: Item[] = [
   {
     id: '7f5d0e96-1a4c-4e85-9e0c-4d0f5a6b3c55',
     order_id: 'd1f7a0a3-4444-4e5d-1b88-9a0c5f6e7d23',
+    item_position: 1,
     nama_barang: 'Batik Tulis Lengan Panjang',
     kategori: 'Pakaian & Tekstil',
+    brand_info: null,
     jumlah: 6,
     satuan: 'pcs',
     estimasi_nilai: 1800000,
+    declared_value: null,
     negara_tujuan: 'KR',
     risk_level: 'low',
     risk_score: 0.03,
@@ -206,6 +227,10 @@ export async function mockFetchItems(params: ItemsQueryParams = {}): Promise<Ite
     filtered = filtered.filter((i) => i.risk_level === params.risk);
   }
 
+  if (params.order_id) {
+    filtered = filtered.filter((i) => i.order_id === params.order_id);
+  }
+
   if (params.q) {
     const q = params.q.toLowerCase();
     filtered = filtered.filter(
@@ -261,12 +286,15 @@ export async function mockCreateItem(payload: ItemPayload): Promise<ItemResponse
   const risk = scoreMockRisk(payload.nama_barang, payload.kategori);
   const created: Item = {
     id: crypto.randomUUID ? crypto.randomUUID() : `mock-${Date.now()}`,
-    order_id: null,
+    order_id: payload.order_id ?? null,
+    item_position: null,
     nama_barang: payload.nama_barang,
     kategori: payload.kategori,
+    brand_info: payload.brand_info ?? null,
     jumlah: payload.jumlah,
     satuan: payload.satuan,
     estimasi_nilai: payload.estimasi_nilai,
+    declared_value: payload.declared_value ?? null,
     negara_tujuan: payload.negara_tujuan ?? null,
     ...risk,
     status: 'pending',
@@ -299,6 +327,7 @@ export async function mockUpdateItem(id: string, payload: ItemPayload): Promise<
   const risk = scoreMockRisk(payload.nama_barang, payload.kategori);
   const updated: Item = {
     ...existing,
+    order_id: payload.order_id !== undefined ? payload.order_id : existing.order_id,
     nama_barang: payload.nama_barang,
     kategori: payload.kategori,
     jumlah: payload.jumlah,
@@ -363,12 +392,15 @@ export async function mockApproveItem(
 
 export async function mockExportManifest(params: {
   format: 'xlsx' | 'csv';
+  template?: 'customs' | 'legacy';
+  order_id?: string;
   from?: string;
   to?: string;
 }): Promise<{ blob: Blob; filename: string }> {
   await delay(400);
   const approved = mockItems.filter((i) => {
     if (i.status !== 'approved') return false;
+    if (params.order_id && i.order_id !== params.order_id) return false;
     if (params.from || params.to) {
       if (!i.approved_at) return false;
       const d = i.approved_at.slice(0, 10);
@@ -399,4 +431,166 @@ export async function mockExportManifest(params: {
   const filename = `manifes_mock_${stamp}.${params.format === 'csv' ? 'csv' : 'csv'}`;
 
   return { blob, filename };
+}
+
+export async function mockFetchOrders(params: OrdersQueryParams = {}): Promise<OrdersListResponse> {
+  await delay(200);
+  const grouped = new Map<string, Item[]>();
+  for (const item of mockItems) {
+    if (item.order_id && item.status !== 'deleted') {
+      const list = grouped.get(item.order_id) ?? [];
+      list.push(item);
+      grouped.set(item.order_id, list);
+    }
+  }
+
+  let orders: Order[] = [
+    ...mockStandaloneOrders.map((o) => {
+      const linked = grouped.get(o.id) ?? [];
+      return {
+        ...o,
+        items: linked,
+        total_item_count: linked.length,
+        total_quantity: linked.reduce((s, i) => s + i.jumlah, 0),
+        total_declared_value: linked.reduce((s, i) => s + (i.declared_value ?? i.estimasi_nilai), 0),
+        item_summary: linked.map((i) => i.nama_barang).join(', ') || o.item_summary,
+      };
+    }),
+    ...Array.from(grouped.entries())
+      .filter(([orderId]) => !mockStandaloneOrders.some((o) => o.id === orderId))
+      .map(([orderId, items], idx) => ({
+    id: orderId,
+    session_id: null,
+    external_session_id: null,
+    idempotency_key: null,
+    status: (items.every((i) => i.status === 'approved') ? 'closed' : 'open') as 'open' | 'closed',
+    package_ref: `PKG-${String(idx + 1).padStart(4, '0')}`,
+    hawb: `HAWB-MOCK-${String(idx + 1).padStart(4, '0')}`,
+    gross_weight_kg: 1.5,
+    currency: 'IDR',
+    item_summary: items.map((i) => i.nama_barang).join(', '),
+    shipper_name: 'UMKM Saudagar',
+    shipper_address: 'Jakarta, Indonesia',
+    shipper_phone: '+62811000000',
+    consignee_name: 'Penerima Korea',
+    consignee_address: 'Seoul, South Korea',
+    consignee_phone: items[0]?.customer_phone ?? null,
+    consignee_postal_code: '04524',
+    consignee_korean_name: null,
+    consignee_korean_address: null,
+    pccc: 'P123456789012',
+    notes: null,
+    raw_whatsapp_message: items[0]?.original_message ?? null,
+    chat_message_count: items[0]?.original_message ? 1 : 0,
+    total_quantity: items.reduce((sum, i) => sum + i.jumlah, 0),
+    total_declared_value: items.reduce((sum, i) => sum + (i.declared_value ?? i.estimasi_nilai), 0),
+    total_item_count: items.length,
+    items,
+    created_at: items[0]?.created_at ?? new Date().toISOString(),
+    updated_at: items[0]?.updated_at ?? new Date().toISOString(),
+  })),
+  ];
+
+  if (params.status) {
+    orders = orders.filter((o) => o.status === params.status);
+  }
+  if (params.q) {
+    const q = params.q.toLowerCase();
+    orders = orders.filter(
+      (o) =>
+        (o.hawb || '').toLowerCase().includes(q) ||
+        (o.consignee_name || '').toLowerCase().includes(q) ||
+        (o.item_summary || '').toLowerCase().includes(q)
+    );
+  }
+
+  const page = params.page ?? 1;
+  const limit = params.limit ?? 20;
+  const total = orders.length;
+  const total_pages = total === 0 ? 0 : Math.ceil(total / limit);
+  const paged = orders.slice((page - 1) * limit, page * limit);
+
+  return {
+    data: paged,
+    meta: { page, limit, total, total_pages },
+  };
+}
+
+export async function mockFetchOrderById(id: string): Promise<OrderResponse> {
+  const list = await mockFetchOrders({ limit: 100 });
+  const found = list.data.find((o) => o.id === id);
+  if (!found) {
+    throw new ApiClientError('Order tidak ditemukan.', 404, 'NOT_FOUND');
+  }
+  return { data: found };
+}
+
+let mockStandaloneOrders: Order[] = [];
+
+export async function mockCreateOrder(payload: CreateOrderPayload): Promise<OrderResponse> {
+  await delay(250);
+  const now = new Date().toISOString();
+  const created: Order = {
+    id: crypto.randomUUID ? crypto.randomUUID() : `mock-order-${Date.now()}`,
+    session_id: null,
+    external_session_id: null,
+    idempotency_key: null,
+    status: 'open',
+    package_ref: payload.package_ref ?? null,
+    hawb: payload.hawb ?? null,
+    gross_weight_kg: payload.gross_weight_kg ?? null,
+    currency: payload.currency ?? 'IDR',
+    item_summary: null,
+    shipper_name: payload.shipper_name ?? null,
+    shipper_address: payload.shipper_address ?? null,
+    shipper_phone: payload.shipper_phone ?? null,
+    consignee_name: payload.consignee_name ?? null,
+    consignee_address: payload.consignee_address ?? null,
+    consignee_phone: payload.consignee_phone ?? null,
+    consignee_postal_code: payload.consignee_postal_code ?? null,
+    consignee_korean_name: null,
+    consignee_korean_address: null,
+    pccc: payload.pccc ?? null,
+    notes: payload.notes ?? null,
+    raw_whatsapp_message: null,
+    chat_message_count: 0,
+    total_quantity: 0,
+    total_declared_value: 0,
+    total_item_count: 0,
+    items: [],
+    created_at: now,
+    updated_at: now,
+  };
+  mockStandaloneOrders = [created, ...mockStandaloneOrders];
+  return { data: created };
+}
+
+export async function mockUpdateOrder(
+  id: string,
+  payload: UpdateOrderPayload
+): Promise<OrderResponse> {
+  await delay(200);
+  const idx = mockStandaloneOrders.findIndex((o) => o.id === id);
+  if (idx === -1) {
+    const existing = (await mockFetchOrderById(id)).data;
+    const updated: Order = {
+      ...existing,
+      ...payload,
+      status: payload.status ?? existing.status,
+      currency: payload.currency ?? existing.currency,
+      updated_at: new Date().toISOString(),
+    };
+    mockStandaloneOrders = [updated, ...mockStandaloneOrders];
+    return { data: updated };
+  }
+  const current = mockStandaloneOrders[idx];
+  const updated: Order = {
+    ...current,
+    ...payload,
+    status: payload.status ?? current.status,
+    currency: payload.currency ?? current.currency,
+    updated_at: new Date().toISOString(),
+  };
+  mockStandaloneOrders[idx] = updated;
+  return { data: updated };
 }

@@ -7,7 +7,10 @@
   body,
   #root {
     height: 100%;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   /* Prevent iOS auto-zoom on form inputs */
@@ -17,5 +20,11 @@
     textarea {
       font-size: 16px;
     }
+  }
+}
+
+@layer utilities {
+  .ease-unslop {
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }

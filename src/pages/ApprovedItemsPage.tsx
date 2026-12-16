@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
   ArrowLeft,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Eye,
@@ -145,17 +144,17 @@ export function ApprovedItemsPage() {
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-[24px] sm:text-[30px] font-semibold leading-tight text-[#0F172A]">
+            <h1 className="text-[24px] sm:text-[26px] font-bold leading-8 tracking-[-0.02em] text-[#111827]">
               Barang Disetujui
             </h1>
-            <p className="mt-1 text-[14px] text-[#64748B]">
+            <p className="mt-1 text-[13.5px] text-[#6B7487]">
               Tinjau barang yang telah disetujui administrator dan siap diekspor ke manifes kargo.
             </p>
           </div>
 
           <Link
             to="/ekspor"
-            className="inline-flex h-[42px] items-center justify-center gap-2 rounded-[8px] bg-[#0E3E81] px-4 text-[13px] font-medium text-white hover:bg-[#0A2E61] self-start sm:self-auto"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-[8px] bg-[#0E3E81] px-4 text-[13px] font-medium text-white hover:bg-[#0A2E61] self-start sm:self-auto"
           >
             <FileSpreadsheet className="h-4 w-4" />
             Ekspor Manifes
@@ -165,35 +164,25 @@ export function ApprovedItemsPage() {
 
       {/* Approved Summary Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-[10px] border border-[#E2E8F0] bg-white p-4 flex items-center justify-between">
-          <div>
-            <p className="text-[12px] font-medium text-[#64748B]">Total Barang Disetujui</p>
-            <p className="mt-1 text-[24px] font-semibold text-[#0F172A]">
-              {isLoading ? '—' : summary.approved.toLocaleString('id-ID')}
-            </p>
-          </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#EAF8EF] text-[#0F6B34]">
-            <CheckCircle2 className="h-5 w-5" />
-          </div>
+        <div className="rounded-[12px] border border-[#111827]/[0.08] bg-white p-5">
+          <p className="text-[13px] font-medium text-[#4B5565]">Total barang disetujui</p>
+          <p className="mt-2 text-[24px] font-medium leading-none tabular-nums text-[#111827]">
+            {isLoading ? '—' : summary.approved.toLocaleString('id-ID')}
+          </p>
         </div>
 
-        <div className="rounded-[10px] border border-[#E2E8F0] bg-white p-4 flex items-center justify-between">
-          <div>
-            <p className="text-[12px] font-medium text-[#64748B]">
-              Total Nilai Halaman Ini
-            </p>
-            <p className="mt-1 text-[24px] font-semibold text-[#0F172A]">
-              {isLoading ? '—' : formatIDR(pageTotalValue)}
-            </p>
-          </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#EEF4FF] text-[#0E3E81]">
-            <PackageCheck className="h-5 w-5" />
-          </div>
+        <div className="rounded-[12px] border border-[#111827]/[0.08] bg-white p-5">
+          <p className="text-[13px] font-medium text-[#4B5565]">
+            Total nilai halaman ini
+          </p>
+          <p className="mt-2 text-[24px] font-medium leading-none tabular-nums text-[#111827]">
+            {isLoading ? '—' : formatIDR(pageTotalValue)}
+          </p>
         </div>
 
-        <div className="rounded-[10px] border border-[#E2E8F0] bg-white p-4 flex flex-col justify-center">
-          <p className="text-[12px] font-medium text-[#64748B]">Status Ekspor</p>
-          <p className="mt-1 text-[13px] font-medium text-[#0F6B34]">
+        <div className="rounded-[12px] border border-[#111827]/[0.08] bg-white p-5 flex flex-col justify-center">
+          <p className="text-[13px] font-medium text-[#4B5565]">Status ekspor</p>
+          <p className="mt-2 text-[13px] font-medium text-[#0F6B34]">
             {summary.approved > 0
               ? 'Siap diunduh ke format .xlsx atau .csv'
               : 'Belum ada barang disetujui untuk diekspor'}
@@ -206,19 +195,19 @@ export function ApprovedItemsPage() {
         <div className="sm:col-span-2">
           <label
             htmlFor="approved-search"
-            className="mb-1.5 block text-[12px] font-medium text-[#64748B]"
+            className="mb-1.5 block text-[12px] font-medium text-[#6B7487]"
           >
             Cari barang disetujui
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7487]" />
             <input
               id="approved-search"
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Cari nama barang atau kategori..."
-              className="h-[40px] w-full rounded-[8px] border border-[#E2E8F0] bg-white pl-9 pr-3 text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0E3E81] focus:outline-none"
+              className="h-10 w-full rounded-[8px] border border-[#111827]/[0.08] bg-white pl-9 pr-3 text-[13px] text-[#111827] placeholder:text-[#6B7487] focus:border-[#0E3E81] focus:outline-none"
             />
           </div>
         </div>
@@ -226,7 +215,7 @@ export function ApprovedItemsPage() {
         <div>
           <label
             htmlFor="approved-risk"
-            className="mb-1.5 block text-[12px] font-medium text-[#64748B]"
+            className="mb-1.5 block text-[12px] font-medium text-[#6B7487]"
           >
             Tingkat risiko AI
           </label>
@@ -236,7 +225,7 @@ export function ApprovedItemsPage() {
             onChange={(e) =>
               updateParams({ risk: e.target.value || undefined, page: '1' })
             }
-            className="h-[40px] w-full rounded-[8px] border border-[#E2E8F0] bg-white px-3 text-[13px] text-[#0F172A] focus:border-[#0E3E81] focus:outline-none"
+            className="h-10 w-full rounded-[8px] border border-[#111827]/[0.08] bg-white px-3 text-[13px] text-[#111827] focus:border-[#0E3E81] focus:outline-none"
           >
             <option value="">Semua tingkat risiko</option>
             <option value="low">Rendah</option>
@@ -273,13 +262,13 @@ export function ApprovedItemsPage() {
       )}
 
       {/* Table Card */}
-      <div className="overflow-hidden rounded-[12px] border border-[#E2E8F0] bg-white">
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4">
+      <div className="overflow-hidden rounded-[12px] border border-[#111827]/[0.08] bg-white">
+        <div className="flex items-center justify-between border-b border-[#111827]/[0.08] px-5 py-4">
           <div>
-            <h2 className="text-[16px] font-semibold text-[#0F172A]">
+            <h2 className="text-[16px] font-semibold text-[#111827]">
               Daftar barang siap ekspor
             </h2>
-            <p className="text-[12px] text-[#64748B]">
+            <p className="text-[12px] text-[#6B7487]">
               {meta.total} item disetujui · Data bersifat read-only setelah disetujui
             </p>
           </div>
@@ -287,7 +276,7 @@ export function ApprovedItemsPage() {
             type="button"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#E2E8F0] bg-white px-3 py-1.5 text-[12px] font-medium text-[#0F172A] hover:bg-[#F5F7FA]"
+            className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#111827]/[0.08] bg-white px-3 py-1.5 text-[12px] font-medium text-[#111827] hover:bg-[#F5F7FA]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
             Perbarui
@@ -297,7 +286,7 @@ export function ApprovedItemsPage() {
         {isLoading && (
           <div className="space-y-3 p-5">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-14 animate-pulse rounded-[8px] bg-[#F5F7FA]" />
+              <div key={i} className="h-14 rounded-[8px] bg-[#ECEFF4]" />
             ))}
           </div>
         )}
@@ -307,10 +296,10 @@ export function ApprovedItemsPage() {
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF4FF] text-[#0E3E81]">
               <PackageCheck className="h-6 w-6" />
             </div>
-            <h3 className="mt-4 text-[16px] font-semibold text-[#0F172A]">
+            <h3 className="mt-4 text-[16px] font-semibold text-[#111827]">
               Belum ada barang disetujui
             </h3>
-            <p className="mt-1 max-w-md text-[14px] text-[#64748B]">
+            <p className="mt-1 max-w-md text-[14px] text-[#6B7487]">
               Setujui barang di halaman Validasi atau Barang Masuk terlebih dahulu agar muncul di sini.
             </p>
             <Link
@@ -327,49 +316,49 @@ export function ApprovedItemsPage() {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-[#E2E8F0] bg-[#F7F9FC] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                    <th className="px-5 py-3">NAMA BARANG</th>
-                    <th className="px-4 py-3">SUMBER / PENGIRIM</th>
-                    <th className="px-4 py-3">JUMLAH</th>
-                    <th className="px-4 py-3 text-right">ESTIMASI NILAI</th>
-                    <th className="px-4 py-3">RISIKO</th>
-                    <th className="px-4 py-3">TANGGAL DISETUJUI</th>
-                    <th className="px-4 py-3">STATUS</th>
-                    <th className="px-5 py-3 text-right">AKSI</th>
+                  <tr className="border-b border-[#111827]/[0.08] bg-[#F5F7FA] text-[12px] font-medium text-[#6B7487]">
+                    <th className="px-5 py-3">Nama barang</th>
+                    <th className="px-4 py-3">Sumber / pengirim</th>
+                    <th className="px-4 py-3">Jumlah</th>
+                    <th className="px-4 py-3 text-right">Estimasi nilai</th>
+                    <th className="px-4 py-3">Risiko</th>
+                    <th className="px-4 py-3">Tanggal disetujui</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-5 py-3 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0] text-[13px]">
+                <tbody className="divide-y divide-[#111827]/[0.08] text-[13px]">
                   {items.map((item) => (
                     <tr key={item.id} className="hover:bg-[#F7F9FC]/70">
                       <td className="px-5 py-3.5">
                         <button
                           type="button"
                           onClick={() => setDetailItem(item)}
-                          className="text-left font-semibold text-[#0F172A] hover:text-[#0E3E81] hover:underline"
+                          className="text-left font-semibold text-[#111827] hover:text-[#0E3E81] hover:underline"
                         >
                           {item.nama_barang}
                         </button>
-                        <p className="text-[12px] text-[#64748B]">
+                        <p className="text-[12px] text-[#6B7487]">
                           {item.kategori}
                           {item.negara_tujuan ? ` · ${item.negara_tujuan}` : ''}
                         </p>
                       </td>
                       <td className="px-4 py-3.5">
                         <SourceTag source={item.source} />
-                        <p className="mt-0.5 text-[12px] text-[#64748B]">
+                        <p className="mt-0.5 text-[12px] text-[#6B7487]">
                           {maskPhoneNumber(item.customer_phone)}
                         </p>
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap font-medium text-[#0F172A]">
+                      <td className="px-4 py-3.5 whitespace-nowrap font-medium text-[#111827]">
                         {item.jumlah} {item.satuan}
                       </td>
-                      <td className="px-4 py-3.5 text-right font-semibold whitespace-nowrap text-[#0F172A]">
+                      <td className="px-4 py-3.5 text-right font-semibold whitespace-nowrap text-[#111827]">
                         {formatIDR(item.estimasi_nilai)}
                       </td>
                       <td className="px-4 py-3.5">
                         <RiskBadge riskLevel={item.risk_level} riskScore={item.risk_score} />
                       </td>
-                      <td className="px-4 py-3.5 text-[12px] text-[#64748B] whitespace-nowrap">
+                      <td className="px-4 py-3.5 text-[12px] text-[#6B7487] whitespace-nowrap">
                         {formatExactWIB(item.approved_at)}
                       </td>
                       <td className="px-4 py-3.5">
@@ -382,7 +371,7 @@ export function ApprovedItemsPage() {
                             onClick={() => setDetailItem(item)}
                             title="Lihat detail"
                             aria-label="Lihat detail"
-                            className="rounded-[6px] border border-[#E2E8F0] p-1.5 text-[#0E3E81] hover:bg-[#EEF4FF]"
+                            className="rounded-[6px] border border-[#111827]/[0.08] p-1.5 text-[#0E3E81] hover:bg-[#EEF4FF]"
                           >
                             <Eye className="h-4 w-4" />
                           </button>
@@ -391,7 +380,7 @@ export function ApprovedItemsPage() {
                             onClick={() => setDeleteTarget(item)}
                             title="Hapus dari daftar"
                             aria-label="Hapus dari daftar"
-                            className="rounded-[6px] border border-[#E2E8F0] p-1.5 text-[#B91C1C] hover:border-[#B91C1C]/30 hover:bg-[#FEF0F0]"
+                            className="rounded-[6px] border border-[#111827]/[0.08] p-1.5 text-[#B91C1C] hover:border-[#B91C1C]/30 hover:bg-[#FEF0F0]"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -404,7 +393,7 @@ export function ApprovedItemsPage() {
             </div>
 
             {/* Mobile Cards */}
-            <div className="divide-y divide-[#E2E8F0] md:hidden">
+            <div className="divide-y divide-[#111827]/[0.08] md:hidden">
               {items.map((item) => (
                 <div key={item.id} className="p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
@@ -412,21 +401,21 @@ export function ApprovedItemsPage() {
                       <button
                         type="button"
                         onClick={() => setDetailItem(item)}
-                        className="text-left text-[15px] font-semibold text-[#0F172A]"
+                        className="text-left text-[15px] font-semibold text-[#111827]"
                       >
                         {item.nama_barang}
                       </button>
-                      <p className="text-[12px] text-[#64748B]">
+                      <p className="text-[12px] text-[#6B7487]">
                         {item.kategori} · {item.jumlah} {item.satuan}
                       </p>
                     </div>
                     <StatusBadge status={item.status} />
                   </div>
                   <div className="flex items-center justify-between text-[13px]">
-                    <span className="font-semibold text-[#0F172A]">
+                    <span className="font-semibold text-[#111827]">
                       {formatIDR(item.estimasi_nilai)}
                     </span>
-                    <span className="text-[12px] text-[#64748B]">
+                    <span className="text-[12px] text-[#6B7487]">
                       {formatExactWIB(item.approved_at)}
                     </span>
                   </div>
@@ -434,7 +423,7 @@ export function ApprovedItemsPage() {
                     <button
                       type="button"
                       onClick={() => setDetailItem(item)}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-[#E2E8F0] px-3 py-2 text-[13px] font-medium text-[#0F172A]"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-[#111827]/[0.08] px-3 py-2 text-[13px] font-medium text-[#111827]"
                     >
                       <Eye className="h-4 w-4" />
                       Detail
@@ -443,7 +432,7 @@ export function ApprovedItemsPage() {
                       type="button"
                       onClick={() => setDeleteTarget(item)}
                       aria-label="Hapus"
-                      className="inline-flex items-center justify-center rounded-[8px] border border-[#E2E8F0] p-2 text-[#B91C1C]"
+                      className="inline-flex items-center justify-center rounded-[8px] border border-[#111827]/[0.08] p-2 text-[#B91C1C]"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -453,11 +442,11 @@ export function ApprovedItemsPage() {
             </div>
 
             {/* Footer Pagination */}
-            <div className="flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] px-5 py-3 text-[12px] text-[#64748B] sm:flex-row">
+            <div className="flex flex-col items-center justify-between gap-3 border-t border-[#111827]/[0.08] px-5 py-3 text-[12px] text-[#6B7487] sm:flex-row">
               <div className="flex flex-wrap items-center gap-3">
                 <span>
-                  Menampilkan <strong className="text-[#0F172A]">{startRow}–{endRow}</strong> dari{' '}
-                  <strong className="text-[#0F172A]">{meta.total}</strong> barang · Sinkron {lastUpdatedLabel}
+                  Menampilkan <strong className="text-[#111827]">{startRow}–{endRow}</strong> dari{' '}
+                  <strong className="text-[#111827]">{meta.total}</strong> barang · Sinkron {lastUpdatedLabel}
                 </span>
                 <select
                   aria-label="Baris per halaman"
@@ -465,7 +454,7 @@ export function ApprovedItemsPage() {
                   onChange={(e) =>
                     updateParams({ limit: e.target.value, page: '1' })
                   }
-                  className="rounded-[6px] border border-[#E2E8F0] bg-white px-2 py-1 text-[12px] font-medium text-[#0F172A]"
+                  className="rounded-[6px] border border-[#111827]/[0.08] bg-white px-2 py-1 text-[12px] font-medium text-[#111827]"
                 >
                   <option value="10">10 / hal</option>
                   <option value="20">20 / hal</option>
@@ -478,7 +467,7 @@ export function ApprovedItemsPage() {
                   type="button"
                   disabled={meta.page <= 1}
                   onClick={() => updateParams({ page: String(meta.page - 1) })}
-                  className="inline-flex items-center gap-1 rounded-[6px] px-2.5 py-1.5 font-medium text-[#64748B] hover:bg-[#F5F7FA] disabled:opacity-40"
+                  className="inline-flex items-center gap-1 rounded-[6px] px-2.5 py-1.5 font-medium text-[#6B7487] hover:bg-[#F5F7FA] disabled:opacity-40"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                   Sebelumnya
@@ -490,7 +479,7 @@ export function ApprovedItemsPage() {
                   type="button"
                   disabled={meta.page >= meta.total_pages}
                   onClick={() => updateParams({ page: String(meta.page + 1) })}
-                  className="inline-flex items-center gap-1 rounded-[6px] px-2.5 py-1.5 font-medium text-[#64748B] hover:bg-[#F5F7FA] disabled:opacity-40"
+                  className="inline-flex items-center gap-1 rounded-[6px] px-2.5 py-1.5 font-medium text-[#6B7487] hover:bg-[#F5F7FA] disabled:opacity-40"
                 >
                   Berikutnya
                   <ChevronRight className="h-3.5 w-3.5" />

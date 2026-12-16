@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { AlertTriangle, Loader2, ShieldAlert, Trash2, X } from 'lucide-react';
 
 interface ConfirmDialogProps {
@@ -24,6 +24,17 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isLoading) {
+        onCancel();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, isLoading, onCancel]);
+
   if (!open) return null;
 
   const iconBg =
@@ -45,12 +56,17 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/50 p-4 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isLoading) {
+          onCancel();
+        }
+      }}
     >
-      <div className="w-full max-w-md rounded-[12px] border border-[#E2E8F0] bg-white p-6 shadow-xl">
+      <div className="w-full max-w-md rounded-xl border border-[#111827]/[0.08] bg-white p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${iconBg}`}>
@@ -59,11 +75,11 @@ export function ConfirmDialog({
             <div>
               <h3
                 id="confirm-dialog-title"
-                className="text-[16px] font-semibold leading-6 text-[#0F172A]"
+                className="text-[16px] font-semibold leading-6 text-[#111827]"
               >
                 {title}
               </h3>
-              <div className="mt-2 text-[14px] leading-[22px] text-[#64748B]">
+              <div className="mt-2 text-[14px] leading-[22px] text-[#6B7487]">
                 {description}
               </div>
             </div>
@@ -73,7 +89,7 @@ export function ConfirmDialog({
             onClick={onCancel}
             disabled={isLoading}
             aria-label="Tutup dialog"
-            className="rounded-md p-1 text-[#64748B] hover:bg-[#F5F7FA] hover:text-[#0F172A]"
+            className="rounded-md p-1 text-[#6B7487] hover:bg-[#F5F7FA] hover:text-[#111827]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -84,7 +100,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={isLoading}
-            className="inline-flex items-center justify-center rounded-[8px] border border-[#E2E8F0] bg-white px-4 py-2 text-[13px] font-medium text-[#0F172A] hover:bg-[#F5F7FA] disabled:opacity-50"
+            className="inline-flex h-9 items-center justify-center rounded-[8px] border border-[#111827]/[0.10] bg-white px-4 text-[13px] font-medium text-[#111827] hover:bg-[#F5F7FA] disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -92,7 +108,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={isLoading}
-            className={`inline-flex items-center justify-center gap-2 rounded-[8px] px-4 py-2 text-[13px] font-medium transition-colors disabled:opacity-60 ${btnStyle}`}
+            className={`inline-flex h-9 items-center justify-center gap-2 rounded-[8px] px-4 text-[13px] font-medium transition-colors disabled:opacity-60 ${btnStyle}`}
           >
             {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
             {confirmLabel}
