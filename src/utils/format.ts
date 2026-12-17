@@ -4,10 +4,21 @@ const idrFormatter = new Intl.NumberFormat('id-ID', {
   maximumFractionDigits: 0,
 });
 
+const idrDecimalFormatter = new Intl.NumberFormat('id-ID', {
+  style: 'currency',
+  currency: 'IDR',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 const numberFormatter = new Intl.NumberFormat('id-ID');
 
 export function formatIDR(value: number): string {
   return idrFormatter.format(value);
+}
+
+export function formatIDRWithDecimals(value: number): string {
+  return idrDecimalFormatter.format(value);
 }
 
 export function formatNumber(value: number): string {

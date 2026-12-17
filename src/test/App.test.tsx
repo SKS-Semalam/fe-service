@@ -7,7 +7,7 @@ import * as api from '@/services/api';
 import { ApiClientError } from '@/services/api';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { ValidationPage } from '@/pages/ValidationPage';
-import { formatIDR, maskPhoneNumber } from '@/utils/format';
+import { formatIDR, formatIDRWithDecimals, maskPhoneNumber } from '@/utils/format';
 
 describe('itemFormSchema validation', () => {
   it('accepts valid item payload', () => {
@@ -66,6 +66,10 @@ describe('itemFormSchema validation', () => {
 describe('format utilities', () => {
   it('formats IDR without decimals', () => {
     expect(formatIDR(450000)).toContain('450.000');
+  });
+
+  it('formats IDR with ,00 decimals', () => {
+    expect(formatIDRWithDecimals(450000)).toContain('450.000,00');
   });
 
   it('masks customer phone number', () => {
