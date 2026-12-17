@@ -21,7 +21,7 @@ import {
   type ItemFormValues,
 } from '@/schemas/itemSchema';
 import { ApiClientError, fetchOrders } from '@/services/api';
-import { formatExactWIB, formatIDR, maskPhoneNumber } from '@/utils/format';
+import { formatExactWIB, formatIDRWithDecimals, maskPhoneNumber } from '@/utils/format';
 import { RiskBadge, SourceTag, StatusBadge } from './Badges';
 
 interface ItemFormProps {
@@ -454,7 +454,7 @@ export function ItemForm({
             </label>
             {Number.isFinite(parsedNilai) && parsedNilai >= 0 && (
               <span className="text-[12px] font-medium text-[#0E3E81]">
-                {formatIDR(parsedNilai)}
+                {formatIDRWithDecimals(parsedNilai)}
               </span>
             )}
           </div>
@@ -473,8 +473,11 @@ export function ItemForm({
                 e.currentTarget.value = e.currentTarget.value.replace(/\D/g, '');
               }}
               {...register('estimasi_nilai')}
-              className="w-full rounded-[8px] border border-[#111827]/[0.08] bg-white py-2.5 pl-10 pr-3.5 text-[14px] text-[#111827] focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
+              className="w-full rounded-[8px] border border-[#111827]/[0.08] bg-white py-2.5 pl-10 pr-10 text-[14px] text-[#111827] focus:border-[#0E3E81] focus:outline-none disabled:bg-[#F5F7FA]"
             />
+            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[13px] font-medium text-[#6B7487]">
+              ,00
+            </span>
           </div>
           {errors.estimasi_nilai && (
             <p id="err-estimasi_nilai" className="mt-1 text-[12px] text-[#B91C1C]">
