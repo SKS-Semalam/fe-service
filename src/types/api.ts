@@ -89,6 +89,30 @@ export interface LoginResponse {
   user: AuthUser;
 }
 
+export interface ForgotPasswordPayload {
+  username: string;
+}
+
+export interface ForgotPasswordResponse {
+  data: {
+    message: string;
+  };
+}
+
+export interface ResetPasswordPayload {
+  username: string;
+  otp: string;
+  new_password: string;
+  confirm_password: string;
+}
+
+export interface ResetPasswordResponse {
+  data: {
+    message: string;
+    password_changed_at: string;
+  };
+}
+
 export interface HealthResponse {
   status: 'ok' | 'degraded' | 'down';
   db: string;

@@ -2,7 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { itemFormSchema, loginFormSchema } from '@/schemas/itemSchema';
+import {
+  forgotPasswordFormSchema,
+  itemFormSchema,
+  loginFormSchema,
+  resetPasswordFormSchema,
+} from '@/schemas/itemSchema';
 import * as api from '@/services/api';
 import { ApiClientError } from '@/services/api';
 import { ToastProvider } from '@/contexts/ToastContext';
@@ -102,6 +107,47 @@ describe('extended schema & API client', () => {
   it('validates loginFormSchema username length (3..50 chars)', () => {
     expect(loginFormSchema.safeParse({ username: 'ad', password: 'secret' }).success).toBe(false);
     expect(loginFormSchema.safeParse({ username: 'admin', password: 'secret' }).success).toBe(true);
+  });
+
+  it('validates forgotPasswordFormSchema and resetPasswordFormSchema', () => {
+    expect(forgotPasswordFormSchema.safeParse({ username: 'admin' }).success).toBe(true);
+    expect(forgotPasswordFormSchema.safeParse({ username: 'ab' }).success).toBe(false);
+
+    expect(
+      resetPasswordFormSchema.safeParse({
+        username: 'admin',
+        otp: '123456',
+        new_password: 'Password1',
+        confirm_password: 'Password1',
+      }).success
+    ).toBe(true);
+
+    expect(
+      resetPasswordFormSchema.safeParse({
+        username: 'admin',
+        otp: '12345',
+        new_password: 'Password1',
+        confirm_password: 'Password1',
+      }).success
+    ).toBe(false);
+
+    expect(
+      resetPasswordFormSchema.safeParse({
+        username: 'admin',
+        otp: '123456',
+        new_password: 'weak',
+        confirm_password: 'weak',
+      }).success
+    ).toBe(false);
+
+    expect(
+      resetPasswordFormSchema.safeParse({
+        username: 'admin',
+        otp: '123456',
+        new_password: 'Password1',
+        confirm_password: 'Password2',
+      }).success
+    ).toBe(false);
   });
 
   it('preserves ApiClientError metadata', () => {

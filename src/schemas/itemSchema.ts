@@ -136,13 +136,53 @@ export const itemFormSchema = z.object({
 
 export type ItemFormValues = z.infer<typeof itemFormSchema>;
 
+const usernameSchema = z
+  .string({ required_error: 'Username wajib diisi.' })
+  .trim()
+  .min(3, 'Username minimal 3 karakter.')
+  .max(50, 'Username maksimal 50 karakter.');
+
+export const newPasswordSchema = z
+  .string({ required_error: 'Kata sandi baru wajib diisi.' })
+  .min(8, 'Kata sandi baru minimal 8 karakter.')
+  .max(128, 'Kata sandi baru maksimal 128 karakter.')
+  .regex(/[A-Z]/, 'Kata sandi baru harus mengandung minimal 1 huruf besar.')
+  .regex(/[a-z]/, 'Kata sandi baru harus mengandung minimal 1 huruf kecil.')
+  .regex(/[0-9]/, 'Kata sandi baru harus mengandung minimal 1 angka.');
+
 export const loginFormSchema = z.object({
-  username: z
-    .string()
-    .trim()
-    .min(3, 'Username minimal 3 karakter.')
-    .max(50, 'Username maksimal 50 karakter.'),
+  username: usernameSchema,
   password: z.string().min(1, 'Kata sandi wajib diisi.'),
 });
 
 export type LoginFormValues = z.infer<typeof loginFormSchema>;
+
+export const forgotPasswordFormSchema = z.object({
+  username: usernameSchema,
+});
+
+export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordFormSchema>;
+
+export const resetPasswordFormSchema = z
+  .object({
+    username: usernameSchema,
+    otp: z
+      .string({ required_error: 'Kode OTP wajib diisi.' })
+      .trim()
+      .regex(/^\d{6}$/, 'Kode OTP harus berupa 6 digit angka.'),
+    new_password: newPasswordSchema,
+    confirm_password: z
+      .string({ required_error: 'Konfirmasi kata sandi wajib diisi.' })
+      .min(1, 'Konfirmasi kata sandi wajib diisi.'),
+  })
+  .superRefine((data, ctx) => {
+    if (data.new_password !== data.confirm_password) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['confirm_password'],
+        message: 'Konfirmasi kata sandi tidak cocok dengan kata sandi baru.',
+      });
+    }
+  });
+
+export type ResetPasswordFormValues = z.infer<typeof resetPasswordFormSchema>;

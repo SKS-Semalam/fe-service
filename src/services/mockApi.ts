@@ -1,5 +1,6 @@
 import type {
   CreateOrderPayload,
+  ForgotPasswordResponse,
   HealthResponse,
   Item,
   ItemPayload,
@@ -11,6 +12,8 @@ import type {
   OrderResponse,
   OrdersListResponse,
   OrdersQueryParams,
+  ResetPasswordPayload,
+  ResetPasswordResponse,
   RiskLevel,
   UpdateOrderPayload,
 } from '@/types/api';
@@ -196,6 +199,36 @@ export async function mockLogin(username: string): Promise<LoginResponse> {
     token_type: 'Bearer',
     expires_in: 28800,
     user: { id: 'mock-admin-1', username: username.trim() },
+  };
+}
+
+export async function mockRequestPasswordReset(_username: string): Promise<ForgotPasswordResponse> {
+  await delay(300);
+  return {
+    data: {
+      message:
+        'Jika akun terdaftar, aktif, dan memiliki nomor WhatsApp pemulihan, kode OTP telah dikirim.',
+    },
+  };
+}
+
+export async function mockConfirmPasswordReset(
+  payload: ResetPasswordPayload
+): Promise<ResetPasswordResponse> {
+  await delay(300);
+  if (payload.otp !== '123456') {
+    throw new ApiClientError(
+      'Kode OTP tidak valid, sudah kedaluwarsa, atau melebihi batas percobaan.',
+      400,
+      'INVALID_RESET_TOKEN'
+    );
+  }
+  return {
+    data: {
+      message:
+        'Kata sandi berhasil direset. Semua sesi lama telah dicabut, silakan masuk dengan kata sandi baru.',
+      password_changed_at: new Date().toISOString(),
+    },
   };
 }
 

@@ -2,6 +2,7 @@ import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import type {
   ApiErrorPayload,
   CreateOrderPayload,
+  ForgotPasswordResponse,
   HealthResponse,
   ItemPayload,
   ItemResponse,
@@ -11,11 +12,14 @@ import type {
   OrderResponse,
   OrdersListResponse,
   OrdersQueryParams,
+  ResetPasswordPayload,
+  ResetPasswordResponse,
   UpdateOrderPayload,
 } from '@/types/api';
 
 import {
   mockApproveItem,
+  mockConfirmPasswordReset,
   mockCreateItem,
   mockCreateOrder,
   mockDeleteItem,
@@ -26,6 +30,7 @@ import {
   mockFetchOrderById,
   mockFetchOrders,
   mockLogin,
+  mockRequestPasswordReset,
   mockUpdateItem,
   mockUpdateOrder,
 } from './mockApi';
@@ -125,7 +130,7 @@ apiClient.interceptors.response.use(
       payload = rawData.error;
     }
 
-    if (status === 401 && !error.config?.url?.includes('/auth/login')) {
+    if (status === 401 && !error.config?.url?.includes('/auth/')) {
       clearStoredAuth();
       onUnauthorizedCallback?.();
     }
@@ -151,6 +156,20 @@ apiClient.interceptors.response.use(
 export async function login(username: string, password: string): Promise<LoginResponse> {
   if (USE_MOCK_API) return mockLogin(username);
   const res = await apiClient.post<LoginResponse>('/auth/login', { username, password });
+  return res.data;
+}
+
+export async function requestPasswordReset(username: string): Promise<ForgotPasswordResponse> {
+  if (USE_MOCK_API) return mockRequestPasswordReset(username);
+  const res = await apiClient.post<ForgotPasswordResponse>('/auth/forgot-password', { username });
+  return res.data;
+}
+
+export async function confirmPasswordReset(
+  payload: ResetPasswordPayload
+): Promise<ResetPasswordResponse> {
+  if (USE_MOCK_API) return mockConfirmPasswordReset(payload);
+  const res = await apiClient.post<ResetPasswordResponse>('/auth/reset-password', payload);
   return res.data;
 }
 

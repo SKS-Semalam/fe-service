@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, Loader2, Lock, User } from 'lucide-react';
@@ -104,12 +104,20 @@ export function LoginPage() {
             </div>
 
             <div>
-              <label
-                htmlFor="password"
-                className="block text-[13px] font-medium text-[#111827]"
-              >
-                Kata Sandi
-              </label>
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="password"
+                  className="block text-[13px] font-medium text-[#111827]"
+                >
+                  Kata Sandi
+                </label>
+                <Link
+                  to="/forgot-password"
+                  className="text-[12px] font-medium text-[#0E3E81] hover:underline"
+                >
+                  Lupa kata sandi?
+                </Link>
+              </div>
               <div className="relative mt-1.5">
                 <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7487]" strokeWidth={1.5} />
                 <input
