@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, Loader2, Lock, User } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff, Loader2, Lock, User } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { loginFormSchema, type LoginFormValues } from '@/schemas/itemSchema';
 import { ApiClientError } from '@/services/api';
@@ -11,6 +11,7 @@ export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -104,23 +105,44 @@ export function LoginPage() {
             </div>
 
             <div>
-              <label
-                htmlFor="password"
-                className="block text-[13px] font-medium text-[#111827]"
-              >
-                Kata Sandi
-              </label>
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="password"
+                  className="block text-[13px] font-medium text-[#111827]"
+                >
+                  Kata Sandi
+                </label>
+                <Link
+                  to="/forgot-password"
+                  className="text-[12px] font-medium text-[#0E3E81] hover:underline"
+                >
+                  Lupa kata sandi?
+                </Link>
+              </div>
               <div className="relative mt-1.5">
                 <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7487]" strokeWidth={1.5} />
                 <input
                   id="password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   disabled={isSubmitting}
                   placeholder="••••••••"
                   {...register('password')}
-                  className="h-10 w-full rounded-[8px] border border-[#111827]/[0.12] bg-white pl-10 pr-3.5 text-[14px] text-[#111827] placeholder:text-[#6B7487] transition-colors duration-150 ease-unslop focus:border-[#0E3E81] focus:outline-none disabled:bg-[#ECEFF4]"
+                  className="h-10 w-full rounded-[8px] border border-[#111827]/[0.12] bg-white pl-10 pr-10 text-[14px] text-[#111827] placeholder:text-[#6B7487] transition-colors duration-150 ease-unslop focus:border-[#0E3E81] focus:outline-none disabled:bg-[#ECEFF4]"
                 />
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#6B7487] transition-colors hover:text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#0E3E81]/30 disabled:pointer-events-none"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" strokeWidth={1.5} />
+                  ) : (
+                    <Eye className="h-4 w-4" strokeWidth={1.5} />
+                  )}
+                </button>
               </div>
               {errors.password && (
                 <p className="mt-1 text-[12px] text-[#DC2626]">{errors.password.message}</p>

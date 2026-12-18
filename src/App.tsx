@@ -6,6 +6,9 @@ import { ToastProvider } from '@/contexts/ToastContext';
 import { AppShell } from '@/components/AppShell';
 
 const LoginPage = lazy(() => import('@/pages/LoginPage').then((m) => ({ default: m.LoginPage })));
+const ForgotPasswordPage = lazy(() =>
+  import('@/pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage }))
+);
 const OverviewPage = lazy(() =>
   import('@/pages/OverviewPage').then((m) => ({ default: m.OverviewPage }))
 );
@@ -81,6 +84,14 @@ export function App() {
                   element={
                     <PublicOnlyRoute>
                       <LoginPage />
+                    </PublicOnlyRoute>
+                  }
+                />
+                <Route
+                  path="/forgot-password"
+                  element={
+                    <PublicOnlyRoute>
+                      <ForgotPasswordPage />
                     </PublicOnlyRoute>
                   }
                 />
