@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { fetchHealth, fetchItems } from '@/services/api';
+import { formatRelativeTime } from '@/utils/format';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Ringkasan', icon: LayoutGrid, exact: true },
@@ -71,11 +72,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const { data: alertData } = useQuery({
     queryKey: ['items', 'topbar-alerts'],
-    queryFn: () => fetchItems({ risk: 'high', status: 'pending', limit: 5, page: 1 }),
+    queryFn: () => fetchItems({ status: 'pending', sort: 'newest', limit: 8, page: 1 }),
     refetchInterval: 30000,
   });
 
-  const highRiskAlerts = alertData?.data ?? [];
+  const pendingAlerts = alertData?.data ?? [];
+  const pendingTotal = alertData?.summary?.pending ?? pendingAlerts.length;
+  const highRiskPendingTotal = alertData?.summary?.high_risk ?? 0;
 
   const currentTitle = location.pathname.startsWith('/ekspor')
     ? 'Laporan & Ekspor'
@@ -298,56 +301,99 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => setNotifOpen((v) => !v)}
-                aria-label="Notifikasi prioritas"
+                aria-label="Notifikasi barang masuk"
                 className="relative rounded-[8px] p-2 text-[#6B7487] transition-colors duration-150 ease-unslop hover:bg-[#ECEFF4] hover:text-[#111827]"
               >
                 <Bell className="h-4 w-4" strokeWidth={1.5} />
-                {highRiskAlerts.length > 0 && (
+                {pendingTotal > 0 && (
                   <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-semibold leading-none tabular-nums text-white ring-2 ring-white">
-                    {highRiskAlerts.length}
+                    {pendingTotal > 99 ? '99+' : pendingTotal}
                   </span>
                 )}
               </button>
 
               {notifOpen && (
                 <div className="absolute right-0 z-40 mt-2 w-80 rounded-[12px] border border-[#111827]/[0.08] bg-white p-3 shadow-[0_8px_24px_rgba(0,0,0,0.06)]">
-                  <div className="flex items-center justify-between border-b border-[#111827]/[0.08] pb-2">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#111827]/[0.08] pb-2">
                     <span className="text-[13px] font-medium text-[#111827]">
-                      Notifikasi Risiko Tinggi
+                      Notifikasi Barang Masuk
                     </span>
-                    <span className="rounded-[6px] bg-[#FEF0F0] px-2 py-0.5 text-[12px] font-semibold tabular-nums text-[#DC2626]">
-                      {highRiskAlerts.length}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {highRiskPendingTotal > 0 && (
+                        <span className="rounded-[6px] bg-[#FEF0F0] px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#DC2626]">
+                          {highRiskPendingTotal} risiko tinggi
+                        </span>
+                      )}
+                      <span className="rounded-[6px] bg-[#EEF4FF] px-2 py-0.5 text-[12px] font-semibold tabular-nums text-[#0E3E81]">
+                        {pendingTotal}
+                      </span>
+                    </div>
                   </div>
-                  <div className="mt-2 max-h-60 space-y-1 overflow-y-auto">
-                    {highRiskAlerts.length === 0 ? (
+                  <div className="mt-2 max-h-64 space-y-1 overflow-y-auto">
+                    {pendingAlerts.length === 0 ? (
                       <p className="py-3 text-center text-[12px] text-[#6B7487]">
-                        Tidak ada barang risiko tinggi yang menunggu
+                        Tidak ada barang masuk yang menunggu validasi
                       </p>
                     ) : (
-                      highRiskAlerts.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => {
-                            setNotifOpen(false);
-                            navigate('/barang/validasi');
-                          }}
-                          className="flex w-full items-start gap-2.5 rounded-[8px] p-2 text-left transition-colors duration-150 ease-unslop hover:bg-[#F5F7FA]"
-                        >
-                          <ShieldAlert className="h-4 w-4 shrink-0 text-[#DC2626] mt-0.5" strokeWidth={1.5} />
-                          <div className="min-w-0">
-                            <p className="truncate text-[13px] font-medium text-[#111827]">
-                              {item.nama_barang}
-                            </p>
-                            <p className="text-[12px] tabular-nums text-[#6B7487]">
-                              Skor {item.risk_score?.toFixed(2) ?? '-'} · Menunggu validasi
-                            </p>
-                          </div>
-                        </button>
-                      ))
+                      pendingAlerts.map((item) => {
+                        const isHighRisk = item.risk_level === 'high';
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => {
+                              setNotifOpen(false);
+                              navigate(`/barang/validasi/${item.id}`);
+                            }}
+                            className="flex w-full items-start gap-2.5 rounded-[8px] p-2 text-left transition-colors duration-150 ease-unslop hover:bg-[#F5F7FA]"
+                          >
+                            {isHighRisk ? (
+                              <ShieldAlert
+                                className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]"
+                                strokeWidth={1.5}
+                              />
+                            ) : (
+                              <Package
+                                className="mt-0.5 h-4 w-4 shrink-0 text-[#0E3E81]"
+                                strokeWidth={1.5}
+                              />
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-1.5">
+                                <p className="truncate text-[13px] font-medium text-[#111827]">
+                                  {item.nama_barang}
+                                </p>
+                                {isHighRisk && (
+                                  <span className="shrink-0 rounded bg-[#FEF0F0] px-1.5 py-0.5 text-[10px] font-semibold text-[#DC2626]">
+                                    Tinggi
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-[12px] tabular-nums text-[#6B7487]">
+                                {item.jumlah} {item.satuan} ·{' '}
+                                {item.source === 'whatsapp' ? 'WhatsApp' : 'Manual'} ·{' '}
+                                {formatRelativeTime(item.created_at)}
+                              </p>
+                            </div>
+                          </button>
+                        );
+                      })
                     )}
                   </div>
+                  {pendingAlerts.length > 0 && (
+                    <div className="mt-2 border-t border-[#111827]/[0.08] pt-2 text-center">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNotifOpen(false);
+                          navigate('/barang/validasi');
+                        }}
+                        className="text-[12px] font-medium text-[#0E3E81] hover:underline"
+                      >
+                        Lihat semua barang masuk
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
